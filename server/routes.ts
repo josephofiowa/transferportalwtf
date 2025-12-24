@@ -51,13 +51,22 @@ export async function registerRoutes(
       const generatedText = completion.choices[0].message.content || "Thank you Cyclone Nation.";
 
       // 2. Generate Image using Nano Banana (Gemini 2.5 Flash Image)
-      const imagePrompt = `A high-quality, dramatic college football transfer portal announcement poster for the Iowa State Cyclones. Team colors Cardinal Red and Gold. 
-      The poster should feature a silhouette or artistic representation of a football player in Iowa State gear. 
-      The design should be professional, sports graphic design style. 
-      Do NOT include specific text, just the "Iowa State" logo or branding atmosphere.
-      Lighting should be dramatic and moody.`;
+      const exampleImages = [
+        "attached_assets/bacon_transfer_1766618940943.jpeg",
+        "attached_assets/rocco_transfer_1766618940944.jpeg",
+        "attached_assets/bahmher_transfeer_1766618940944.jpeg",
+        "attached_assets/burkle_transfer_1766618940944.jpeg"
+      ];
 
-      const imageUrl = await generateImage(imagePrompt);
+      const imagePrompt = `Make a transfer portal style announcement for a hypothetical Iowa State player. Use the attached example style announcements as a direct reference for the layout and visual style.
+      
+      CRITICAL: The following text MUST be clearly rendered on the announcement poster:
+      
+      "${generatedText}"
+      
+      The design should be professional, matching the Cardinal Red and Gold aesthetic of Iowa State Cyclones. Highlight the player and the text prominently.`;
+
+      const imageUrl = await generateImage(imagePrompt, exampleImages);
 
       // 3. Save to DB
       const announcement = await storage.createAnnouncement({

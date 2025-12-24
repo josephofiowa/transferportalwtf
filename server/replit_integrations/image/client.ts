@@ -1,4 +1,5 @@
 import { GoogleGenAI, Modality } from "@google/genai";
+import fs from "node:fs";
 
 // This is using Replit's AI Integrations service, which provides Gemini-compatible API access without requiring your own Gemini API key.
 export const ai = new GoogleGenAI({
@@ -12,11 +13,25 @@ export const ai = new GoogleGenAI({
 /**
  * Generate an image and return as base64 data URL.
  * Uses gemini-2.5-flash-image model via Replit AI Integrations.
+ * Includes support for multimodal inputs (example images).
  */
-export async function generateImage(prompt: string): Promise<string> {
+export async function generateImage(prompt: string, imagePaths: string[] = []): Promise<string> {
+  const parts: any[] = [{ text: prompt }];
+  
+  // Add example images as inlineData
+  for (const path of imagePaths) {
+    const data = fs.readFileSync(path);
+    parts.push({
+      inlineData: {
+        data: data.toString("base64"),
+        mimeType: "image/jpeg",
+      },
+    });
+  }
+
   const response = await ai.models.generateContent({
     model: "gemini-2.5-flash-image",
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    contents: [{ role: "user", parts }],
     config: {
       responseModalities: [Modality.TEXT, Modality.IMAGE],
     },
