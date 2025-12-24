@@ -50,7 +50,7 @@ export async function registerRoutes(
 
       const generatedText = completion.choices[0].message.content || "Thank you Cyclone Nation.";
 
-      // 2. Generate Image using Nano Banana (Gemini 2.5 Flash Image)
+      // 2. Generate Image using Nano Banana Pro (Gemini 3 Pro Image)
       const exampleImages = [
         "attached_assets/bacon_transfer_1766618940943.jpeg",
         "attached_assets/rocco_transfer_1766618940944.jpeg",
@@ -64,7 +64,8 @@ export async function registerRoutes(
       
       "${generatedText}"
       
-      The design should be professional, matching the Cardinal Red and Gold aesthetic of Iowa State Cyclones. Highlight the player and the text prominently.`;
+      The design should be professional, matching the Cardinal Red and Gold aesthetic of Iowa State Cyclones. Highlight the player and the text prominently.
+      Include a stylized signature at the bottom like the example announcements.`;
 
       const imageUrl = await generateImage(imagePrompt, exampleImages);
 

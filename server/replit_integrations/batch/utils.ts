@@ -7,25 +7,6 @@ import pRetry from "p-retry";
  * This module provides a generic batch processing function with built-in
  * rate limiting and automatic retries. Use it for any task that requires
  * processing multiple items through an LLM or external API.
- *
- * USAGE:
- * ```typescript
- * import { batchProcess, isRateLimitError } from "./replit_integrations/batch";
- *
- * const results = await batchProcess(
- *   artworks,
- *   async (artwork) => {
- *     // Your custom LLM logic here
- *     const response = await openai.chat.completions.create({
- *       model: "gpt-5.1",
- *       messages: [{ role: "user", content: `Categorize: ${artwork.name}` }],
- *       response_format: { type: "json_object" },
- *     });
- *     return JSON.parse(response.choices[0]?.message?.content || "{}");
- *   },
- *   { concurrency: 2, retries: 5 }
- * );
- * ```
  */
 
 export interface BatchOptions {
@@ -62,20 +43,6 @@ export function isRateLimitError(error: unknown): boolean {
  * @param processor - Async function to process each item (write your LLM logic here)
  * @param options - Concurrency and retry settings
  * @returns Promise resolving to array of results in the same order as input
- *
- * @example
- * // Process CSV artwork data with custom categorization
- * const categorized = await batchProcess(
- *   csvRows,
- *   async (row) => {
- *     const response = await openai.chat.completions.create({
- *       model: "gpt-5.1", // the newest OpenAI model
- *       messages: [{ role: "user", content: `Categorize artwork: ${row.name}` }],
- *       response_format: { type: "json_object" },
- *     });
- *     return { ...row, category: JSON.parse(response.choices[0]?.message?.content || "{}") };
- *   }
- * );
  */
 export async function batchProcess<T, R>(
   items: T[],
@@ -107,9 +74,7 @@ export async function batchProcess<T, R>(
               throw error; // Rethrow to trigger p-retry
             }
             // For non-rate-limit errors, abort immediately
-            throw new pRetry.AbortError(
-              error instanceof Error ? error : new Error(String(error))
-            );
+            throw error;
           }
         },
         { retries, minTimeout, maxTimeout, factor: 2 }
@@ -156,9 +121,7 @@ export async function batchProcessWithSSE<T, R>(
           factor: 2,
           onFailedAttempt: (error) => {
             if (!isRateLimitError(error)) {
-              throw new pRetry.AbortError(
-                error instanceof Error ? error : new Error(String(error))
-              );
+              throw error;
             }
           },
         }
