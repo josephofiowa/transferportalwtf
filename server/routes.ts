@@ -28,7 +28,7 @@ export async function registerRoutes(
 
       // 1. Generate Text
       const completion = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-5",
         messages: [
           {
             role: "system",
@@ -56,11 +56,10 @@ export async function registerRoutes(
       Lighting should be dramatic and moody.`;
 
       const imageResponse = await openai.images.generate({
-        model: "dall-e-3",
+        model: "gpt-image-1",
         prompt: imagePrompt,
         n: 1,
         size: "1024x1024",
-        quality: "standard",
       });
 
       const imageUrl = imageResponse.data[0].url || "";
