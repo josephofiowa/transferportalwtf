@@ -1,0 +1,302 @@
+import { useState } from "react";
+import { useCreateAnnouncement } from "@/hooks/use-announcements";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent } from "@/components/ui/card";
+import { motion, AnimatePresence } from "framer-motion";
+import Typewriter from "typewriter-effect";
+import { 
+  Download, 
+  Share2, 
+  RefreshCw, 
+  Trophy, 
+  Sparkles,
+  ArrowRight
+} from "lucide-react";
+import { type AnnouncementResponse } from "@shared/schema";
+import { useToast } from "@/hooks/use-toast";
+
+export default function Home() {
+  const [playerName, setPlayerName] = useState("");
+  const [inclusionText, setInclusionText] = useState("");
+  const [generatedResult, setGeneratedResult] = useState<AnnouncementResponse | null>(null);
+  
+  const createMutation = useCreateAnnouncement();
+  const { toast } = useToast();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const result = await createMutation.mutateAsync({
+        playerName: playerName || undefined,
+        inclusionText: inclusionText || undefined,
+      });
+      setGeneratedResult(result);
+    } catch (error) {
+      // Error handled in hook
+    }
+  };
+
+  const handleReset = () => {
+    setGeneratedResult(null);
+    setPlayerName("");
+    setInclusionText("");
+  };
+
+  const handleDownload = async () => {
+    if (!generatedResult?.imageUrl) return;
+    try {
+      const response = await fetch(generatedResult.imageUrl);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `transfer-portal-${generatedResult.playerName || 'announcement'}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      toast({
+        title: "Download failed",
+        description: "Could not download the image.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleShare = async () => {
+    if (navigator.share && generatedResult?.imageUrl) {
+      try {
+        await navigator.share({
+          title: 'My Transfer Announcement',
+          text: 'Respect my decision. #Cyclones',
+          url: window.location.href,
+        });
+      } catch (err) {
+        console.error('Share failed:', err);
+      }
+    } else {
+      toast({
+        title: "Link Copied",
+        description: "Page URL copied to clipboard",
+      });
+      navigator.clipboard.writeText(window.location.href);
+    }
+  };
+
+  return (
+    <div className="min-h-screen w-full pb-20 overflow-x-hidden">
+      {/* Hero Section */}
+      <section className="relative w-full py-20 px-4 flex flex-col items-center justify-center text-center space-y-6">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="relative z-10 max-w-4xl mx-auto"
+        >
+          <div className="inline-flex items-center justify-center p-2 mb-6 rounded-full bg-secondary/10 border border-secondary/20 backdrop-blur-sm">
+            <Trophy className="w-5 h-5 text-secondary mr-2" />
+            <span className="text-secondary font-bold tracking-wider text-sm uppercase">Official Transfer Portal Generator</span>
+          </div>
+          
+          <h1 className="text-6xl md:text-8xl font-black mb-4 tracking-tighter leading-[0.9]">
+            <span className="text-gradient-cardinal block">CYCLONE</span>
+            <span className="text-white block">NATION</span>
+          </h1>
+          
+          <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto font-light">
+            Craft your legendary exit (or entrance). Generate a professional-grade transfer portal announcement in seconds using AI.
+          </p>
+        </motion.div>
+      </section>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+          
+          {/* Form Section */}
+          <motion.div
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2, duration: 0.6 }}
+            className="w-full"
+          >
+            <Card className="glass-panel overflow-hidden relative">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-secondary to-primary" />
+              <CardContent className="p-8">
+                <div className="mb-8">
+                  <h2 className="text-3xl font-bold text-white mb-2">Create Announcement</h2>
+                  <p className="text-muted-foreground">Fill in the details below to generate your personalized graphic.</p>
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-secondary uppercase tracking-wider">Player Name (Optional)</label>
+                    <Input
+                      placeholder="e.g. Rocco Becht"
+                      value={playerName}
+                      onChange={(e) => setPlayerName(e.target.value)}
+                      className="text-lg font-display tracking-wide"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-secondary uppercase tracking-wider">What to Include (Optional)</label>
+                    <Textarea
+                      placeholder="e.g. Upon reflection, I want to thank Matt Campbell for his guidance..."
+                      value={inclusionText}
+                      onChange={(e) => setInclusionText(e.target.value)}
+                      className="font-sans text-base leading-relaxed"
+                    />
+                  </div>
+
+                  <Button 
+                    type="submit" 
+                    size="lg" 
+                    className="w-full relative overflow-hidden group"
+                    disabled={createMutation.isPending}
+                  >
+                    <span className="relative z-10 flex items-center justify-center gap-2">
+                      {createMutation.isPending ? (
+                        <>
+                          <Sparkles className="w-5 h-5 animate-spin" />
+                          Generating Magic...
+                        </>
+                      ) : (
+                        <>
+                          Create Announcement
+                          <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                        </>
+                      )}
+                    </span>
+                    <div className="absolute inset-0 bg-gradient-to-r from-primary via-red-600 to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          {/* Preview Section */}
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.4, duration: 0.6 }}
+            className="w-full min-h-[500px]"
+          >
+            <AnimatePresence mode="wait">
+              {!generatedResult && !createMutation.isPending && (
+                <motion.div
+                  key="empty"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="h-full min-h-[500px] border-2 border-dashed border-white/10 rounded-3xl flex flex-col items-center justify-center p-12 text-center bg-black/20"
+                >
+                  <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mb-6">
+                    <Sparkles className="w-10 h-10 text-muted-foreground/50" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-white/50 mb-2">Ready to Generate</h3>
+                  <p className="text-white/30 max-w-xs">Your custom announcement graphic will appear here.</p>
+                </motion.div>
+              )}
+
+              {createMutation.isPending && (
+                <motion.div
+                  key="loading"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="h-full min-h-[500px] glass-panel rounded-3xl flex flex-col items-center justify-center p-12 text-center relative overflow-hidden"
+                >
+                  <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1628891890467-b79f2c8ba9dc?w=800&auto=format&fit=crop&q=60')] bg-cover bg-center opacity-10" />
+                  {/* Descriptive comment: Abstract digital network background for loading state */}
+                  
+                  <div className="relative z-10 w-full max-w-md">
+                    <div className="mb-8 font-mono text-secondary text-lg">
+                      <Typewriter
+                        options={{
+                          strings: [
+                            'Analyzing player stats...',
+                            'Consulting Coach Campbell...',
+                            'Drafting heartfelt message...',
+                            'Rendering final graphic...',
+                            'Respecting the decision...'
+                          ],
+                          autoStart: true,
+                          loop: true,
+                          delay: 50,
+                        }}
+                      />
+                    </div>
+                    <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+                      <motion.div 
+                        className="h-full bg-gradient-to-r from-secondary to-primary"
+                        initial={{ width: "0%" }}
+                        animate={{ width: "100%" }}
+                        transition={{ duration: 8, ease: "linear", repeat: Infinity }}
+                      />
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+
+              {generatedResult && (
+                <motion.div
+                  key="result"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="space-y-6"
+                >
+                  <div className="glass-panel p-2 rounded-2xl shadow-2xl overflow-hidden relative group">
+                    <div className="relative aspect-[4/5] w-full bg-black/50 rounded-xl overflow-hidden">
+                      <img 
+                        src={generatedResult.imageUrl} 
+                        alt="Generated Announcement" 
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-8">
+                        <p className="text-white text-sm font-medium line-clamp-3">
+                          {generatedResult.generatedText}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <Button 
+                      variant="secondary" 
+                      className="w-full" 
+                      onClick={handleDownload}
+                    >
+                      <Download className="w-4 h-4 mr-2" />
+                      Download
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      className="w-full border-white/10 hover:bg-white/5 hover:text-white"
+                      onClick={handleShare}
+                    >
+                      <Share2 className="w-4 h-4 mr-2" />
+                      Share
+                    </Button>
+                  </div>
+                  
+                  <Button 
+                    variant="ghost" 
+                    className="w-full text-muted-foreground hover:text-white"
+                    onClick={handleReset}
+                  >
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Create Another
+                  </Button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+
+        </div>
+      </div>
+    </div>
+  );
+}
