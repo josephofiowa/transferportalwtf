@@ -5,6 +5,8 @@ import { api } from "@shared/routes";
 import { z } from "zod";
 import OpenAI from "openai";
 
+import { generateImage } from "./replit_integrations/image/client";
+
 // Context from the PDF
 const EXAMPLES_CONTEXT = `
 Example 1:
@@ -48,21 +50,14 @@ export async function registerRoutes(
 
       const generatedText = completion.choices[0].message.content || "Thank you Cyclone Nation.";
 
-      // 2. Generate Image
+      // 2. Generate Image using Nano Banana (Gemini 2.5 Flash Image)
       const imagePrompt = `A high-quality, dramatic college football transfer portal announcement poster for the Iowa State Cyclones. Team colors Cardinal Red and Gold. 
       The poster should feature a silhouette or artistic representation of a football player in Iowa State gear. 
       The design should be professional, sports graphic design style. 
       Do NOT include specific text, just the "Iowa State" logo or branding atmosphere.
       Lighting should be dramatic and moody.`;
 
-      const imageResponse = await openai.images.generate({
-        model: "gpt-image-1",
-        prompt: imagePrompt,
-        n: 1,
-        size: "1024x1024",
-      });
-
-      const imageUrl = imageResponse.data[0].url || "";
+      const imageUrl = await generateImage(imagePrompt);
 
       // 3. Save to DB
       const announcement = await storage.createAnnouncement({
