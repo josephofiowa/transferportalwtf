@@ -90,7 +90,7 @@ export default function Home() {
     await runGeneration();
   };
 
-  const resizeImage = (file: File, maxSize: number = 1024): Promise<string> => {
+  const resizeImage = (file: File, maxSize: number = 800, quality: number = 0.7): Promise<string> => {
     return new Promise((resolve, reject) => {
       const img = new Image();
       const reader = new FileReader();
@@ -124,8 +124,8 @@ export default function Home() {
           }
           ctx.drawImage(img, 0, 0, width, height);
           
-          // Convert to base64 with compression (0.8 quality)
-          const resizedBase64 = canvas.toDataURL('image/jpeg', 0.8);
+          // Convert to base64 with compression
+          const resizedBase64 = canvas.toDataURL('image/jpeg', quality);
           resolve(resizedBase64);
         };
         img.onerror = () => reject(new Error('Failed to load image'));
@@ -141,8 +141,9 @@ export default function Home() {
     if (file) {
       setUserPhoto(file);
       try {
-        // Resize large images to prevent "Request entity too large" errors
-        const resizedBase64 = await resizeImage(file, 1024);
+        // Resize and compress images to prevent "Request entity too large" errors
+        // Max 800px dimension, 70% JPEG quality keeps file size reasonable
+        const resizedBase64 = await resizeImage(file, 800, 0.7);
         setUserPhotoPreview(resizedBase64);
       } catch (error) {
         console.error('Error resizing image:', error);
