@@ -32,9 +32,6 @@ export async function generateImage(prompt: string, imagePaths: string[] = []): 
   const response = await ai.models.generateContent({
     model: "gemini-2.5-flash-image",
     contents: [{ role: "user", parts }],
-    config: {
-      responseModalities: [Modality.TEXT, Modality.IMAGE],
-    },
   });
 
   const candidate = response.candidates?.[0];
@@ -43,6 +40,7 @@ export async function generateImage(prompt: string, imagePaths: string[] = []): 
   );
 
   if (!imagePart?.inlineData?.data) {
+    console.log("Gemini Response:", JSON.stringify(response, null, 2));
     throw new Error("No image data in response");
   }
 
