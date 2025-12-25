@@ -176,9 +176,9 @@ class ImageGenerationQueue {
         
         if (is429 && request.retryCount < this.MAX_RETRIES) {
           request.retryCount++;
-          console.log(`[Queue] 429 rate limit hit, retry ${request.retryCount}/${this.MAX_RETRIES}. Waiting 30 seconds...`);
+          console.log(`[Queue] 429 rate limit hit, retry ${request.retryCount}/${this.MAX_RETRIES}. Waiting 5 seconds...`);
           this.queue.unshift(request);
-          await new Promise(r => setTimeout(r, 30000));
+          await new Promise(r => setTimeout(r, 5000));
         } else if (is429) {
           console.log(`[Queue] Request ${request.id} failed after ${this.MAX_RETRIES} retries due to rate limiting`);
           this.activeRequests.delete(request.id);
