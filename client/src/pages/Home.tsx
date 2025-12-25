@@ -146,7 +146,7 @@ export default function Home() {
           </h1>
           
           <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto font-light">
-            Craft your legendary exit (or entrance). Generate a professional-grade transfer portal announcement in seconds using AI.
+            Leaving? Staying? Generate your announcement in seconds.
           </p>
         </motion.div>
       </section>
