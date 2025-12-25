@@ -152,42 +152,43 @@ export default function Home() {
             <Card className="glass-panel overflow-hidden relative">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-secondary to-primary" />
               <CardContent className="p-8">
-                {/* Mode Toggle */}
-                <div className="mb-6">
-                  <div className="inline-flex p-1 rounded-lg bg-gradient-to-r from-[#C8102E] via-[#F1BE48] to-[#C8102E]">
-                    <button
-                      type="button"
-                      onClick={() => setMode("leaving")}
-                      className={`px-6 py-2 rounded-md font-bold text-sm uppercase tracking-wider transition-all ${
-                        mode === "leaving"
-                          ? "bg-background text-foreground shadow-md"
-                          : "bg-transparent text-white/90"
-                      }`}
-                      data-testid="toggle-leaving"
-                    >
-                      Leaving
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMode("staying")}
-                      className={`px-6 py-2 rounded-md font-bold text-sm uppercase tracking-wider transition-all ${
-                        mode === "staying"
-                          ? "bg-background text-foreground shadow-md"
-                          : "bg-transparent text-white/90"
-                      }`}
-                      data-testid="toggle-staying"
-                    >
-                      Staying
-                    </button>
-                  </div>
-                </div>
-
                 <div className="mb-8">
                   <h2 className="text-3xl font-bold text-white mb-2">Create Announcement</h2>
                   <p className="text-muted-foreground">Fill in the details below to generate your personalized graphic.</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-6">
+                  {/* Mode Toggle */}
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold text-secondary uppercase tracking-wider">Mode</label>
+                    <div className="inline-flex p-1 rounded-lg bg-gradient-to-r from-[#C8102E] via-[#F1BE48] to-[#C8102E]">
+                      <button
+                        type="button"
+                        onClick={() => setMode("leaving")}
+                        className={`px-6 py-2 rounded-md font-bold text-sm uppercase tracking-wider transition-all ${
+                          mode === "leaving"
+                            ? "bg-background text-foreground shadow-md"
+                            : "bg-transparent text-white/90"
+                        }`}
+                        data-testid="toggle-leaving"
+                      >
+                        Leaving
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMode("staying")}
+                        className={`px-6 py-2 rounded-md font-bold text-sm uppercase tracking-wider transition-all ${
+                          mode === "staying"
+                            ? "bg-background text-foreground shadow-md"
+                            : "bg-transparent text-white/90"
+                        }`}
+                        data-testid="toggle-staying"
+                      >
+                        Staying
+                      </button>
+                    </div>
+                  </div>
+
                   <div className="space-y-2">
                     <label className="text-sm font-semibold text-secondary uppercase tracking-wider">Name</label>
                     <Input
