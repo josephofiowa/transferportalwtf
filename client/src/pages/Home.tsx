@@ -248,18 +248,13 @@ export default function Home() {
                   animate={{ opacity: 1, scale: 1 }}
                   className="space-y-6"
                 >
-                  <div className="glass-panel p-2 rounded-2xl shadow-2xl overflow-hidden relative group">
+                  <div className="glass-panel p-2 rounded-2xl shadow-2xl overflow-hidden">
                     <div className="relative w-full bg-black/50 rounded-xl overflow-hidden">
                       <img 
                         src={generatedResult.imageUrl} 
                         alt="Generated Announcement" 
                         className="w-full h-auto object-contain"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-8">
-                        <p className="text-white text-sm font-medium line-clamp-3">
-                          {generatedResult.generatedText}
-                        </p>
-                      </div>
                     </div>
                   </div>
 
