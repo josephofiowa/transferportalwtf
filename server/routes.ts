@@ -9,7 +9,7 @@ import path from "path";
 
 import { generateImage, ai } from "./replit_integrations/image/client";
 
-// Function to get jersey number from player name using Gemini Flash
+// Function to get jersey number from player name using Gemini with Google Search grounding
 async function getJerseyNumber(playerName: string): Promise<string | null> {
   try {
     const response = await ai.models.generateContent({
@@ -17,9 +17,12 @@ async function getJerseyNumber(playerName: string): Promise<string | null> {
       contents: [{
         role: "user",
         parts: [
-          { text: `What is ${playerName}'s jersey number on the Iowa State Cyclones football team? Respond with ONLY the number (e.g., "12" or "7"). If you don't know, respond with "unknown".` },
+          { text: `What is ${playerName}'s jersey number on the 2025 Iowa State Cyclones football roster? Search for the official Iowa State athletics roster. Respond with ONLY the number (e.g., "12" or "7"). If you cannot find the information, respond with "unknown".` },
         ],
       }],
+      config: {
+        tools: [{ googleSearch: {} }],
+      },
     });
     
     const textPart = response.candidates?.[0]?.content?.parts?.find(
@@ -27,10 +30,11 @@ async function getJerseyNumber(playerName: string): Promise<string | null> {
     );
     
     if (textPart?.text) {
-      const number = textPart.text.trim();
-      // Only return if it looks like a valid jersey number
-      if (/^\d{1,2}$/.test(number)) {
-        console.log(`Gemini Flash identified jersey number ${number} for ${playerName}`);
+      // Extract just the number from the response (in case there's extra text)
+      const numberMatch = textPart.text.match(/\b(\d{1,2})\b/);
+      if (numberMatch) {
+        const number = numberMatch[1];
+        console.log(`Gemini Search identified jersey number ${number} for ${playerName}`);
         return number;
       }
     }
