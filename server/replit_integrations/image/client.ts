@@ -28,6 +28,9 @@ export async function generateImage(prompt: string, imagePaths: string[] = []): 
   const response = await ai.models.generateContent({
     model: "gemini-3-pro-image-preview",
     contents: [{ role: "user", parts }],
+    config: {
+      responseModalities: [Modality.TEXT, Modality.IMAGE],
+    },
   });
 
   const candidate = response.candidates?.[0];
