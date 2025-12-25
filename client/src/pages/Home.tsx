@@ -224,8 +224,8 @@ export default function Home() {
             <span className="text-white">NATION</span>
           </h1>
           
-          <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto font-light">
-            Leaving? Staying? Generate your announcement in seconds.
+          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto font-light">
+            Leaving? Staying? Generate your slop announcements in seconds.
           </p>
         </motion.div>
       </section>
@@ -243,8 +243,8 @@ export default function Home() {
             <Card className="glass-panel overflow-hidden relative">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-secondary to-primary" />
               <CardContent className="p-8">
-                <div className="mb-8">
-                  <h2 className="text-3xl font-bold text-white mb-2">Create Announcement</h2>
+                <div className="mb-4">
+                  <h2 className="text-3xl font-bold text-white mb-1">Create Announcement</h2>
                   <p className="text-muted-foreground">Fill in the details below to generate your personalized graphic.</p>
                 </div>
 
