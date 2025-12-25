@@ -660,7 +660,7 @@ export default function Home() {
                             'Analyzing player stats...',
                             'Consulting Coach Campbell...',
                             'Drafting heartfelt message...',
-                            'Talking with Coach Rodgers...',
+                            'Talking with Coach Rogers...',
                             'Rendering final graphic...',
                             'Respecting the decision...'
                           ],
