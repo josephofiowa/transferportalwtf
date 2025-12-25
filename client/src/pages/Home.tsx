@@ -45,13 +45,7 @@ export default function Home() {
   const createMutation = useCreateAnnouncement();
   const { toast } = useToast();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    // Debug: Log userPhotoPreview state before submission
-    console.log("handleSubmit - userPhotoPreview exists:", !!userPhotoPreview);
-    console.log("handleSubmit - userPhotoPreview length:", userPhotoPreview?.length || 0);
-    
+  const runGeneration = async () => {
     // Build inclusion text from checkboxes based on mode
     const inclusions: string[] = [];
     if (mode === "staying") {
@@ -85,21 +79,15 @@ export default function Home() {
     }
   };
 
-  const handleReset = () => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runGeneration();
+  };
+
+  const handleTryAgain = async () => {
+    if (createMutation.isPending) return;
     setGeneratedResult(null);
-    setPlayerName("");
-    setMode("leaving");
-    setIncludeGod(true);
-    setIncludeTeammates(true);
-    setIncludeCoachingStaff(true);
-    setIncludeCommunity(true);
-    setIncludeFamily(true);
-    setIncludeSeasonTickets(true);
-    setIncludeTailgate(true);
-    setIncludeFiveStarBridge(true);
-    setCustomInclusion("");
-    setUserPhoto(null);
-    setUserPhotoPreview(null);
+    await runGeneration();
   };
 
   const resizeImage = (file: File, maxSize: number = 1024): Promise<string> => {
@@ -753,10 +741,11 @@ export default function Home() {
                   <Button 
                     variant="ghost" 
                     className="w-full text-muted-foreground hover:text-white"
-                    onClick={handleReset}
+                    onClick={handleTryAgain}
+                    disabled={createMutation.isPending}
                   >
                     <RefreshCw className="w-4 h-4 mr-2" />
-                    Create Another
+                    Try Again
                   </Button>
                 </motion.div>
               )}
