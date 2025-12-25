@@ -7,7 +7,50 @@ import OpenAI from "openai";
 import fs from "fs";
 import path from "path";
 
-import { generateImage } from "./replit_integrations/image/client";
+import { generateImage, ai } from "./replit_integrations/image/client";
+
+// Function to extract jersey number from player headshot using Gemini Flash
+async function getJerseyNumber(imagePath: string, playerName: string): Promise<string | null> {
+  try {
+    const imageData = fs.readFileSync(imagePath);
+    const base64Image = imageData.toString("base64");
+    
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: [{
+        role: "user",
+        parts: [
+          { text: `Look at this Iowa State football player headshot. The player's name is ${playerName}. What jersey number is this player wearing? Respond with ONLY the number (e.g., "12" or "7"). If you cannot see a jersey number clearly, respond with "unknown".` },
+          {
+            inlineData: {
+              data: base64Image,
+              mimeType: "image/jpeg",
+            },
+          },
+        ],
+      }],
+    });
+    
+    const textPart = response.candidates?.[0]?.content?.parts?.find(
+      (part: any) => part.text
+    );
+    
+    if (textPart?.text) {
+      const number = textPart.text.trim();
+      // Only return if it looks like a valid jersey number
+      if (/^\d{1,2}$/.test(number)) {
+        console.log(`Gemini Flash identified jersey number ${number} for ${playerName}`);
+        return number;
+      }
+    }
+    
+    console.log(`Could not identify jersey number for ${playerName}`);
+    return null;
+  } catch (error) {
+    console.error(`Error getting jersey number for ${playerName}:`, error);
+    return null;
+  }
+}
 
 // Player headshot matching for LEAVING mode
 const HEADSHOTS_DIR = "attached_assets/headshots";
@@ -344,7 +387,13 @@ Here's the text to use on the announcement poster. Use this exact text to place 
           console.log(`Found matching player headshot: ${matchedPlayer.filename} for "${input.playerName}"`);
           exampleImages.unshift(matchedPlayer.fullPath); // Add headshot first so it's prominent
           
-          imagePrompt = `Make a transfer portal style announcement for Iowa State player ${input.playerName}. IMPORTANT: Use the likeness of the player's actual photo (the first image provided - ${matchedPlayer.filename}) as the face of the player depicted in their helmet and in action shots.
+          // Get jersey number from player headshot using Gemini Flash
+          const jerseyNumber = await getJerseyNumber(matchedPlayer.fullPath, input.playerName || "");
+          const jerseyInstruction = jerseyNumber 
+            ? `IMPORTANT: When showing images of the player in their jersey in action shots, use the correct jersey number: ${jerseyNumber}.` 
+            : "";
+          
+          imagePrompt = `Make a transfer portal style announcement for Iowa State player ${input.playerName}. IMPORTANT: Use the likeness of the player's actual photo (the first image provided - ${matchedPlayer.filename}) as the face of the player depicted in their helmet and in action shots. ${jerseyInstruction}
 
 Make the style look like an exciting sports highlight graphic, like the bahmher_transfeer_1766618940944.jpeg and burkle_transfer_1766618940944.jpeg examples. Have multiple action shots of the player.
 
