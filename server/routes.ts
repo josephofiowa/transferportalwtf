@@ -131,7 +131,7 @@ ${EXAMPLES_CONTEXT}`;
 
       const imagePrompt = `Make a transfer portal style announcement for a hypothetical Iowa State player. Here's a couple example style announcements.
 
-Here's the text to use on the announcement poster:
+Here's the text to use on the announcement poster. Use this exact text to place on the image. Do not generate new text in the letter. You can create stylized graphics like Cyclone Nation:
 
 "${generatedText}"`;
 
