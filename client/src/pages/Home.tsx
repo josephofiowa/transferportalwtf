@@ -355,9 +355,6 @@ export default function Home() {
                   exit={{ opacity: 0 }}
                   className="h-full min-h-[500px] border-2 border-dashed border-white/10 rounded-3xl flex flex-col items-center justify-center p-12 text-center bg-black/20"
                 >
-                  <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mb-6">
-                    <Sparkles className="w-10 h-10 text-muted-foreground/50" />
-                  </div>
                   <h3 className="text-2xl font-bold text-white/50 mb-2">Ready to Generate</h3>
                   <p className="text-white/30 max-w-xs">Your custom announcement graphic will appear here.</p>
                 </motion.div>
