@@ -167,14 +167,61 @@ export default function Home() {
     try {
       const response = await fetch(generatedResult.imageUrl);
       const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `transfer-portal-${generatedResult.playerName || 'announcement'}.png`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
+      
+      // Create an image element to load the blob
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = reject;
+        img.src = URL.createObjectURL(blob);
+      });
+      
+      // Create canvas and draw image with watermark
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      
+      if (!ctx) throw new Error('Could not get canvas context');
+      
+      // Draw the original image
+      ctx.drawImage(img, 0, 0);
+      
+      // Add watermark text
+      const fontSize = Math.max(14, Math.floor(canvas.width / 50));
+      ctx.font = `500 ${fontSize}px sans-serif`;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('transferportal.wtf', canvas.width - 12, canvas.height - 8);
+      
+      // Store the original blob URL for cleanup
+      const originalBlobUrl = img.src;
+      
+      // Convert canvas to blob and download
+      canvas.toBlob((watermarkedBlob) => {
+        // Clean up the original blob URL
+        URL.revokeObjectURL(originalBlobUrl);
+        
+        if (!watermarkedBlob) {
+          toast({
+            title: "Download failed",
+            description: "Could not process the image.",
+            variant: "destructive"
+          });
+          return;
+        }
+        const url = window.URL.createObjectURL(watermarkedBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `transfer-portal-${generatedResult.playerName || 'announcement'}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+      }, 'image/png');
     } catch (error) {
       toast({
         title: "Download failed",
