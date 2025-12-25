@@ -29,6 +29,7 @@ export default function Home() {
   const [includeFamily, setIncludeFamily] = useState(true);
   const [includeSeasonTickets, setIncludeSeasonTickets] = useState(true);
   const [includeTailgate, setIncludeTailgate] = useState(true);
+  const [includeFiveStarBridge, setIncludeFiveStarBridge] = useState(true);
   const [customInclusion, setCustomInclusion] = useState("");
   const [generatedResult, setGeneratedResult] = useState<AnnouncementResponse | null>(null);
   
@@ -44,6 +45,7 @@ export default function Home() {
       if (includeSeasonTickets) inclusions.push("Keeping My Season Tickets");
       if (includeTailgate) inclusions.push("Never Missing A Tailgate");
       if (includeCommunity) inclusions.push("Cyclones Community");
+      if (includeFiveStarBridge) inclusions.push("Five Star Bridge");
     } else {
       if (includeGod) inclusions.push("God");
       if (includeTeammates) inclusions.push("Teammates");
@@ -80,6 +82,7 @@ export default function Home() {
     setIncludeFamily(true);
     setIncludeSeasonTickets(true);
     setIncludeTailgate(true);
+    setIncludeFiveStarBridge(true);
     setCustomInclusion("");
   };
 
@@ -242,6 +245,15 @@ export default function Home() {
                               data-testid="checkbox-community"
                             />
                             <label htmlFor="include-community" className="text-sm text-foreground cursor-pointer">Cyclones Community</label>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Checkbox 
+                              id="include-five-star-bridge" 
+                              checked={includeFiveStarBridge} 
+                              onCheckedChange={(checked) => setIncludeFiveStarBridge(checked === true)}
+                              data-testid="checkbox-five-star-bridge"
+                            />
+                            <label htmlFor="include-five-star-bridge" className="text-sm text-foreground cursor-pointer">Five Star Bridge</label>
                           </div>
                         </>
                       ) : (
