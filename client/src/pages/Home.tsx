@@ -160,7 +160,7 @@ export default function Home() {
                 <form onSubmit={handleSubmit} className="space-y-6">
                   {/* Mode Toggle */}
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-secondary uppercase tracking-wider">Mode</label>
+                    <label className="text-sm font-semibold text-secondary uppercase tracking-wider block">Mode</label>
                     <div className="inline-flex p-1 rounded-lg bg-gradient-to-r from-[#C8102E] via-[#F1BE48] to-[#C8102E]">
                       <button
                         type="button"
