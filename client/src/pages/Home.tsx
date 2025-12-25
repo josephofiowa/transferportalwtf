@@ -768,20 +768,18 @@ export default function Home() {
           >
             here
           </a>
-          . Support the creator{" "}
+        </p>
+        <p className="text-muted-foreground text-sm">
+          Made with{" "}
           <a 
             href="https://buymeacoffee.com/josephofiowa" 
             target="_blank" 
             rel="noopener noreferrer"
-            className="text-secondary underline underline-offset-2"
             data-testid="link-creator-support"
           >
-            here
+            🌽
           </a>
-          .
-        </p>
-        <p className="text-muted-foreground text-sm">
-          Made with 🌽 © {new Date().getFullYear()}
+          . © 2025
         </p>
       </footer>
     </div>
