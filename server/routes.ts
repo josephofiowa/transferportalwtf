@@ -344,12 +344,11 @@ Here's the text to use on the announcement poster. Use this exact text to place 
           console.log(`Found matching player headshot: ${matchedPlayer.filename} for "${input.playerName}"`);
           exampleImages.unshift(matchedPlayer.fullPath); // Add headshot first so it's prominent
           
-          imagePrompt = `Make a transfer portal style announcement for Iowa State player ${input.playerName}. IMPORTANT: You MUST include the player's actual photo (the first image provided - ${matchedPlayer.filename}) prominently in the graphic. Use the other images as style examples for the announcement layout.
+          imagePrompt = `Make a transfer portal style announcement for Iowa State player ${input.playerName}. IMPORTANT: You MUST include the player's actual photo (the first image provided - ${matchedPlayer.filename}) somewhere in the graphic. Use the other images as style examples for the announcement layout.
 
-Make the style look like an exciting sports highlight graphic, like the bahmher_transfeer_1766618940944.jpeg example. The player's headshot should be the central focus of the graphic.
+Make the style look like an exciting sports highlight graphic, like the bahmher_transfeer_1766618940944.jpeg example. Blend together action shots of the player, the field, and fans. Use Iowa State colors.
 
 Here's the text to use on the announcement poster. Use this exact text to place on the image. Do not generate new text in the letter. You can create stylized graphics like Cyclone Nation:
-
 "${generatedText}"`;
         } else {
           imagePrompt = `Make a transfer portal style announcement for a hypothetical Iowa State player. Here's a couple example style announcements. Make the style look like an exciting sports highlight graphic, like the bahmher_transfeer_1766618940944.jpeg example.
