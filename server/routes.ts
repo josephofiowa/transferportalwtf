@@ -381,7 +381,7 @@ Here's the text to use on the announcement poster. Use this exact text to place 
           // Get jersey number from player name using Gemini Flash
           const jerseyNumber = await getJerseyNumber(input.playerName || "");
           const jerseyInstruction = jerseyNumber 
-            ? `IMPORTANT: When showing images of the player in their jersey in action shots, use the correct jersey number: ${jerseyNumber}.` 
+            ? `CRITICAL: The player's jersey number is ${jerseyNumber}. This jersey number must be consistently shown as #${jerseyNumber} on ALL depictions of the player throughout the entire graphic. Do not show any other number.` 
             : "";
           
           imagePrompt = `Make a transfer portal style announcement for Iowa State player ${input.playerName}. IMPORTANT: Use the likeness of the player's actual photo (the first image provided - ${matchedPlayer.filename}) as the face of the player depicted in their helmet and in action shots. ${jerseyInstruction}
