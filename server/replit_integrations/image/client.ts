@@ -1,18 +1,14 @@
 import { GoogleGenAI, Modality } from "@google/genai";
 import fs from "node:fs";
 
-// This is using Replit's AI Integrations service, which provides Gemini-compatible API access without requiring your own Gemini API key.
+// Using direct Gemini API with user's own API key for Nano Banana Pro access
 export const ai = new GoogleGenAI({
-  apiKey: process.env.AI_INTEGRATIONS_GEMINI_API_KEY,
-  httpOptions: {
-    apiVersion: "",
-    baseUrl: process.env.AI_INTEGRATIONS_GEMINI_BASE_URL,
-  },
+  apiKey: process.env.GEMINI_API_KEY,
 });
 
 /**
  * Generate an image and return as base64 data URL.
- * Uses gemini-3-pro-image-preview (Nano Banana Pro) model via Replit AI Integrations.
+ * Uses gemini-3-pro-image-preview (Nano Banana Pro) model via direct Google Gemini API.
  * Includes support for multimodal inputs (example images).
  */
 export async function generateImage(prompt: string, imagePaths: string[] = []): Promise<string> {
