@@ -1,12 +1,17 @@
 import { z } from 'zod';
 import { insertAnnouncementSchema, announcements } from './schema';
 
+export const modeSchema = z.enum(['leaving', 'staying']);
+export type AnnouncementMode = z.infer<typeof modeSchema>;
+
 export const api = {
   announcements: {
     create: {
       method: 'POST' as const,
       path: '/api/announcements',
-      input: insertAnnouncementSchema,
+      input: insertAnnouncementSchema.extend({
+        mode: modeSchema.default('leaving'),
+      }),
       responses: {
         201: z.custom<typeof announcements.$inferSelect>(),
         500: z.object({ message: z.string() }),

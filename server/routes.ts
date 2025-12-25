@@ -82,6 +82,25 @@ After lots of prayer and conversations with my close family, I've decided to ent
 Thank you Cyclone Nation,
 `;
 
+const STAYING_EXAMPLE = `
+Example (Jake Brend - Staying announcement):
+FIRST OFF, I WANT TO THANK GOD BLESSING ME WITH THE OPPORTUNITY TO LIVE OUT MY LIFELONG DREAM OF COVERING THE CYCLONES… TO BE ABLE TO DO IT AT A PLACE AS GREAT AS CYCLONE FANATIC IS JUST THE CHERRY ON TOP.
+
+MY FAMILY HAS ALWAYS EMPOWERED ME TO CHASE THOSE DREAMS EVERY STEP OF THE WAY. WHETHER IT'S ENCOURAGEMENT OR TOUGH LOVE, I WOULD'VE NEVER GOT TO WHERE I WANTED TO GO. IT STARTED AT A YOUNG AGE AND I'M THANKFUL FOR THEM.
+
+TO CHRIS WILLIAMS, THANKS FOR SEEKING ME OUT AND PROVIDING ME A JOB AT A PLACE THAT TRULY CARES ABOUT THE READERS, LISTENERS AND THE LOCAL MEDIA ECOSYSTEM. I'M BLESSED TO BE AT A PLACE THAT PROVIDES EVERY OPPORTUNITY TO COVER THE CYCLONES FROM AMES TO DUBLIN. IT'S PRETTY DANG COOL TO STEP INTO A COMPANY WITH A REPUTATION LIKE CF AND IT'S BEEN AN HONOR TO BE A PART OF THE GROWTH OVER THE LAST SIX MONTHS.
+
+TO ALL OF THE COACHES AND PLAYERS, THANK YOU FOR COMING THROUGH ON THE FIELD AND OFF OF IT. THE COOL STORIES THAT THESE YOUNG MEN AND WOMEN HAVE ARE WHY WE CAN DO WHAT WE DO. THROUGH BIG WINS AND TOUGH LOSSES, IT'S IMPORTANT THAT THERE ARE HIGH CHARACTER INDIVIDUALS THROUGHOUT EACH PROGRAM. THOSE RELATIONSHIPS IS WHAT MAKES THIS JOB WORK. THEY ARE A BIG REASON HILTON COLISEUM AND JACK TRICE STADIUM ARE SPECIAL.
+
+I'D BE REMISS IF I DIDN'T THANK THE FANS. THE THOUSANDS THAT CLICK ON OUR WEBSITE, LISTEN TO OUR PODCASTS, SUPPORT OUR SPONSORS… YOU'RE WHY THIS WORKS. YOU ALL TRULY PUT THE FAN IN FANATIC. WHETHER IT'S THE ADRENALINE RUSH IN THE POSTGAME SHOW'S COMMENT SECTION OR THE NON-STOP QUESTIONS OF "WHY DOESN'T PLAYER X PLAY?" IT'S THAT PASSION FROM YOU THAT MAKES THIS JOB GREAT.
+
+WITH THAT BEING SAID — I CAN'T WAIT FOR THE FUTURE HERE AT CYCLONE FANATIC. I'M NOT GOING ANYWHERE.
+
+I KNOW THESE LAST FEW WEEKS HAVE BEEN TOUGH FOR EVERYONE. MYSELF INCLUDED. TAKE COMFORT IN TWO TOP 10 BASKETBALL PROGRAMS AND A TOP 5 WRESTLING PROGRAM. CW, AIDEN, ROB, JACQUELINE, PENCE AND I ARE GEARING UP FOR A GREAT WINTER OF COVERAGE ACROSS THE COUNTRY. THANKS FOR YOUR SUPPORT AND MERRY CHRISTMAS!
+
+Jake Brend
+`;
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -94,27 +113,36 @@ export async function registerRoutes(
   app.post(api.announcements.create.path, async (req, res) => {
     try {
       const input = api.announcements.create.input.parse(req.body);
+      const isStaying = input.mode === 'staying';
 
       // 1. Generate Text using GPT with full example context
-      const userPrompt = `Write a transfer portal announcement for an Iowa State football player${input.playerName ? ` named ${input.playerName}` : ""}. 
+      let userPrompt: string;
+      let systemPrompt: string;
+
+      if (isStaying) {
+        userPrompt = `Write an announcement for an Iowa State football person${input.playerName ? ` named ${input.playerName}` : ""} that makes it sound like they are going to leave ISU football to enter the transfer portal. Include highlights from throughout the 2025 ISU season. Build up the announcement like a normal transfer portal letter, but instead of ending with "I have decided to enter the Transfer Portal," have it end with a twist revealing they're staying, something like "With that said, I will never be leaving Cyclone Nation. I love this team too much, even in the highs and lows." or similar.
+${input.inclusionText ? `Include these specific details: ${input.inclusionText}` : ""}
+
+Style Guide Example:
+${STAYING_EXAMPLE}`;
+        systemPrompt = "You are an assistant that writes fake-out 'staying' announcements for Iowa State. The announcement should read like a transfer portal letter at first, building emotional tension, but then reveal at the end that the person is actually staying. Use the provided example as a style guide. The tone should be grateful, reflective, and end on a triumphant note about staying with Cyclone Nation.";
+      } else {
+        userPrompt = `Write a transfer portal announcement for an Iowa State football player${input.playerName ? ` named ${input.playerName}` : ""}. 
 ${input.inclusionText ? `Include these specific details: ${input.inclusionText}` : ""}
 
 Style Guide Examples:
 ${EXAMPLES_CONTEXT}`;
+        systemPrompt = "You are an assistant that writes emotional and professional college football transfer portal announcements. Use the provided examples as a style guide. The tone should be grateful, reflective, and determined. Keep it concise enough for a social media post/poster.";
+      }
 
+      console.log("Mode:", input.mode);
       console.log("GPT Prompt:", userPrompt);
 
       const completion = await openai.chat.completions.create({
         model: "gpt-4o",
         messages: [
-          {
-            role: "system",
-            content: "You are an assistant that writes emotional and professional college football transfer portal announcements. Use the provided examples as a style guide. The tone should be grateful, reflective, and determined. Keep it concise enough for a social media post/poster."
-          },
-          {
-            role: "user",
-            content: userPrompt
-          }
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt }
         ],
       });
 
@@ -122,18 +150,36 @@ ${EXAMPLES_CONTEXT}`;
       console.log("Generated Text:", generatedText);
 
       // 2. Generate Image using Nano Banana Pro (Gemini 3 Pro Image Preview)
-      const exampleImages = [
-        "attached_assets/bacon_transfer_1766618940943.jpeg",
-        "attached_assets/rocco_transfer_1766618940944.jpeg",
-        "attached_assets/bahmher_transfeer_1766618940944.jpeg",
-        "attached_assets/burkle_transfer_1766618940944.jpeg"
-      ];
+      let exampleImages: string[];
+      let imagePrompt: string;
 
-      const imagePrompt = `Make a transfer portal style announcement for a hypothetical Iowa State player. Here's a couple example style announcements.
+      if (isStaying) {
+        exampleImages = [
+          "attached_assets/staying_cyclones1_1766634151517.jpg",
+          "attached_assets/staying_cyclones2_1766634151518.jpg",
+          "attached_assets/staying_cyclones3_1766634151518.jpg",
+          "attached_assets/staying_cyclones4_1766634151518.jpeg",
+          "attached_assets/staying_cyclones4_1766634151518.jpg",
+          "attached_assets/staying_cyclones6_1766634151518.jpeg"
+        ];
+        imagePrompt = `Make a "staying" announcement poster for an Iowa State person. Use images of fans and community (not players) like the attached examples showing Cyclone Nation fans, the ISU flag, Cy the mascot, and crowd scenes.
+
+Here's the text to use on the announcement poster. Use this exact text to place on the image. Do not generate new text in the letter. You can create stylized graphics like "Cyclone Nation" or "I'm Staying":
+
+"${generatedText}"`;
+      } else {
+        exampleImages = [
+          "attached_assets/bacon_transfer_1766618940943.jpeg",
+          "attached_assets/rocco_transfer_1766618940944.jpeg",
+          "attached_assets/bahmher_transfeer_1766618940944.jpeg",
+          "attached_assets/burkle_transfer_1766618940944.jpeg"
+        ];
+        imagePrompt = `Make a transfer portal style announcement for a hypothetical Iowa State player. Here's a couple example style announcements.
 
 Here's the text to use on the announcement poster. Use this exact text to place on the image. Do not generate new text in the letter. You can create stylized graphics like Cyclone Nation:
 
 "${generatedText}"`;
+      }
 
       console.log("Image Prompt:", imagePrompt);
 

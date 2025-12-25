@@ -15,10 +15,12 @@ import {
   ArrowRight
 } from "lucide-react";
 import { type AnnouncementResponse } from "@shared/schema";
+import { type AnnouncementMode } from "@shared/routes";
 import { useToast } from "@/hooks/use-toast";
 import jackTriceStadium from "@assets/jack_trice_1766633247272.jpeg";
 
 export default function Home() {
+  const [mode, setMode] = useState<AnnouncementMode>("leaving");
   const [playerName, setPlayerName] = useState("");
   const [includeGod, setIncludeGod] = useState(true);
   const [includeTeammates, setIncludeTeammates] = useState(true);
@@ -49,6 +51,7 @@ export default function Home() {
       const result = await createMutation.mutateAsync({
         playerName: playerName || undefined,
         inclusionText,
+        mode,
       });
       setGeneratedResult(result);
     } catch (error) {
@@ -59,6 +62,7 @@ export default function Home() {
   const handleReset = () => {
     setGeneratedResult(null);
     setPlayerName("");
+    setMode("leaving");
     setIncludeGod(true);
     setIncludeTeammates(true);
     setIncludeCoachingStaff(true);
@@ -148,6 +152,36 @@ export default function Home() {
             <Card className="glass-panel overflow-hidden relative">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-secondary to-primary" />
               <CardContent className="p-8">
+                {/* Mode Toggle */}
+                <div className="mb-6">
+                  <div className="inline-flex p-1 rounded-lg bg-gradient-to-r from-[#C8102E] via-[#F1BE48] to-[#C8102E]">
+                    <button
+                      type="button"
+                      onClick={() => setMode("leaving")}
+                      className={`px-6 py-2 rounded-md font-bold text-sm uppercase tracking-wider transition-all ${
+                        mode === "leaving"
+                          ? "bg-background text-foreground shadow-md"
+                          : "bg-transparent text-white/90"
+                      }`}
+                      data-testid="toggle-leaving"
+                    >
+                      Leaving
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMode("staying")}
+                      className={`px-6 py-2 rounded-md font-bold text-sm uppercase tracking-wider transition-all ${
+                        mode === "staying"
+                          ? "bg-background text-foreground shadow-md"
+                          : "bg-transparent text-white/90"
+                      }`}
+                      data-testid="toggle-staying"
+                    >
+                      Staying
+                    </button>
+                  </div>
+                </div>
+
                 <div className="mb-8">
                   <h2 className="text-3xl font-bold text-white mb-2">Create Announcement</h2>
                   <p className="text-muted-foreground">Fill in the details below to generate your personalized graphic.</p>
