@@ -154,7 +154,7 @@ export default function Home() {
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-secondary uppercase tracking-wider">Player Name (Optional)</label>
+                    <label className="text-sm font-semibold text-secondary uppercase tracking-wider">Name</label>
                     <Input
                       placeholder="e.g. Rocco Becht"
                       value={playerName}
