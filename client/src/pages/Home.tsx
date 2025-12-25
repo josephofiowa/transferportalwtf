@@ -756,7 +756,7 @@ export default function Home() {
       </div>
 
       {/* Footer */}
-      <footer className="w-full py-8 px-4 text-center border-t border-white/10 mt-12">
+      <footer className="w-full pt-8 pb-4 px-4 text-center border-t border-white/10 mt-12">
         <p className="text-muted-foreground text-sm mb-2">
           Support ISU football NIL{" "}
           <a 
@@ -767,7 +767,7 @@ export default function Home() {
             data-testid="link-nil-donate"
           >
             here
-          </a>
+          </a>.
         </p>
         <p className="text-muted-foreground text-sm">
           Made with{" "}
