@@ -754,6 +754,36 @@ export default function Home() {
 
         </div>
       </div>
+
+      {/* Footer */}
+      <footer className="w-full py-8 px-4 text-center border-t border-white/10 mt-12">
+        <p className="text-muted-foreground text-sm mb-2">
+          Support ISU football NIL{" "}
+          <a 
+            href="https://www.wewillcollective.com/donate" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="text-secondary underline underline-offset-2"
+            data-testid="link-nil-donate"
+          >
+            here
+          </a>
+          . Support the creator{" "}
+          <a 
+            href="https://buymeacoffee.com/josephofiowa" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="text-secondary underline underline-offset-2"
+            data-testid="link-creator-support"
+          >
+            here
+          </a>
+          .
+        </p>
+        <p className="text-muted-foreground text-sm">
+          Made with 🌽 © {new Date().getFullYear()}
+        </p>
+      </footer>
     </div>
   );
 }
