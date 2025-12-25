@@ -175,7 +175,7 @@ export default function Home() {
                 <form onSubmit={handleSubmit} className="space-y-6">
                   {/* Mode Toggle */}
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-secondary uppercase tracking-wider block">Mode</label>
+                    <label className="text-xl font-bold text-secondary uppercase tracking-wider block">Mode</label>
                     <div className="inline-flex p-1 rounded-lg bg-gradient-to-r from-[#C8102E] via-[#F1BE48] to-[#C8102E]">
                       <button
                         type="button"
@@ -205,7 +205,7 @@ export default function Home() {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-secondary uppercase tracking-wider">Name</label>
+                    <label className="text-xl font-bold text-secondary uppercase tracking-wider">Name</label>
                     <Input
                       placeholder={mode === "staying" ? "e.g. Jake Brend" : "e.g. Rocco Becht"}
                       value={playerName}
@@ -215,7 +215,7 @@ export default function Home() {
                   </div>
 
                   <div className="space-y-3">
-                    <label className="text-sm font-semibold text-secondary uppercase tracking-wider">Include</label>
+                    <label className="text-xl font-bold text-secondary uppercase tracking-wider">Include</label>
                     <div className="space-y-3">
                       {mode === "staying" ? (
                         <>
