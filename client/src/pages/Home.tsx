@@ -653,9 +653,11 @@ export default function Home() {
                       <Typewriter
                         options={{
                           strings: [
+                            'Trusting the process...',
                             'Analyzing player stats...',
                             'Consulting Coach Campbell...',
                             'Drafting heartfelt message...',
+                            'Talking with Coach Rodgers...',
                             'Rendering final graphic...',
                             'Respecting the decision...'
                           ],
