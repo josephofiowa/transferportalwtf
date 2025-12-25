@@ -4,6 +4,17 @@ import { insertAnnouncementSchema, announcements } from './schema';
 export const modeSchema = z.enum(['leaving', 'staying']);
 export type AnnouncementMode = z.infer<typeof modeSchema>;
 
+export const announcementResponseSchema = z.object({
+  id: z.number(),
+  playerName: z.string().nullable(),
+  inclusionText: z.string().nullable(),
+  generatedText: z.string(),
+  imageUrl: z.string(),
+  createdAt: z.any().nullable(),
+  wasQueued: z.boolean().optional(),
+  queuePosition: z.number().optional(),
+});
+
 export const api = {
   announcements: {
     create: {
@@ -14,7 +25,7 @@ export const api = {
         userPhotoBase64: z.string().optional(),
       }),
       responses: {
-        201: z.custom<typeof announcements.$inferSelect>(),
+        201: announcementResponseSchema,
         500: z.object({ message: z.string() }),
       },
     },
@@ -34,4 +45,4 @@ export function buildUrl(path: string, params?: Record<string, string | number>)
 }
 
 export type CreateAnnouncementRequest = z.infer<typeof api.announcements.create.input>;
-export type AnnouncementResponse = z.infer<typeof api.announcements.create.responses[201]>;
+export type AnnouncementResponse = z.infer<typeof announcementResponseSchema>;

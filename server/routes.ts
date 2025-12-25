@@ -7,7 +7,8 @@ import OpenAI from "openai";
 import fs from "fs";
 import path from "path";
 
-import { generateImage, ai } from "./replit_integrations/image/client";
+import { ai } from "./replit_integrations/image/client";
+import { imageQueue } from "./imageQueue";
 
 // Function to get jersey number from player name using Gemini with Google Search grounding
 async function getJerseyNumber(playerName: string): Promise<string | null> {
@@ -405,7 +406,11 @@ Here's the text to use on the announcement poster. Use this exact text to place 
 
       console.log("Image Prompt:", imagePrompt);
 
-      const imageUrl = await generateImage(imagePrompt, exampleImages, userPhotos);
+      const { imageUrl, wasQueued, queuePosition } = await imageQueue.enqueue(imagePrompt, exampleImages, userPhotos);
+      
+      if (wasQueued) {
+        console.log(`Request was queued at position ${queuePosition}`);
+      }
 
       // 3. Save to DB - only pass fields expected by the schema
       const announcement = await storage.createAnnouncement({
@@ -419,7 +424,11 @@ Here's the text to use on the announcement poster. Use this exact text to place 
       const count = await storage.incrementStat("images_generated");
       console.log(`Total images generated: ${count}`);
 
-      res.status(201).json(announcement);
+      res.status(201).json({
+        ...announcement,
+        wasQueued,
+        queuePosition,
+      });
     } catch (err) {
       console.error("Error generating announcement:", err);
       if (err instanceof z.ZodError) {

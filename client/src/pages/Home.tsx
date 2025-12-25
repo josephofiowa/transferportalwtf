@@ -21,8 +21,7 @@ import {
   Mail
 } from "lucide-react";
 import { SiX, SiFacebook, SiInstagram } from "react-icons/si";
-import { type AnnouncementResponse } from "@shared/schema";
-import { type AnnouncementMode } from "@shared/routes";
+import { type AnnouncementResponse, type AnnouncementMode } from "@shared/routes";
 import { useToast } from "@/hooks/use-toast";
 import jackTriceStadium from "@assets/jack_trice_1766633247272.jpeg";
 
@@ -661,7 +660,6 @@ export default function Home() {
                   className="h-full min-h-[500px] glass-panel rounded-3xl flex flex-col items-center justify-center p-12 text-center relative overflow-hidden"
                 >
                   <div className="absolute inset-0 bg-cover bg-center opacity-20" style={{ backgroundImage: `url(${jackTriceStadium})` }} />
-                  {/* Jack Trice Stadium background for loading state */}
                   
                   <div className="relative z-10 w-full max-w-md">
                     <div className="mb-8 font-mono text-secondary text-lg">
@@ -689,6 +687,19 @@ export default function Home() {
                         animate={{ width: "100%" }}
                         transition={{ duration: 8, ease: "linear", repeat: Infinity }}
                       />
+                    </div>
+                    
+                    <div className="mt-8 p-4 bg-amber-500/20 border border-amber-500/30 rounded-lg">
+                      <p className="text-amber-200 text-sm">
+                        Due to high usage, your request has been added to the queue. This may take a minute. Want to support this site to make it work faster? You can{" "}
+                        <a 
+                          href="https://buymeacoffee.com/josephofiowa" 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="underline font-semibold text-amber-100"
+                          data-testid="link-support-queue"
+                        >here</a>.
+                      </p>
                     </div>
                   </div>
                 </motion.div>
