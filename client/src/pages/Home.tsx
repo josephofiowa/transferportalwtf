@@ -548,6 +548,9 @@ export default function Home() {
                         alt="Generated Announcement" 
                         className="w-full h-auto object-contain"
                       />
+                      <span className="absolute bottom-2 right-3 text-white/40 text-xs font-medium pointer-events-none select-none">
+                        transferportal.wtf
+                      </span>
                     </div>
                   </div>
 
