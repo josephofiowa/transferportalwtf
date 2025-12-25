@@ -353,6 +353,11 @@ export default function Home() {
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden">
+      {/* Service Status Banner */}
+      <div className="w-full bg-amber-500 text-black py-2 px-4 text-center text-sm">
+        <strong>Due to high requests, service is currently unstable.</strong>{" "}
+        We're working on getting more image gen requests. Kirk Ferentz stores his grain at 25% wet.
+      </div>
       {/* Hero Section */}
       <section className="relative w-full pt-16 pb-8 px-4 flex flex-col items-center justify-center text-center space-y-6">
         <motion.div
