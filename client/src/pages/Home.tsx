@@ -359,7 +359,7 @@ export default function Home() {
   return (
     <div className="min-h-screen w-full pb-20 overflow-x-hidden">
       {/* Hero Section */}
-      <section className="relative w-full py-20 px-4 flex flex-col items-center justify-center text-center space-y-6">
+      <section className="relative w-full pt-16 pb-8 px-4 flex flex-col items-center justify-center text-center space-y-6">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
