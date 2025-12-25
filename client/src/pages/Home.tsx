@@ -48,6 +48,10 @@ export default function Home() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    // Debug: Log userPhotoPreview state before submission
+    console.log("handleSubmit - userPhotoPreview exists:", !!userPhotoPreview);
+    console.log("handleSubmit - userPhotoPreview length:", userPhotoPreview?.length || 0);
+    
     // Build inclusion text from checkboxes based on mode
     const inclusions: string[] = [];
     if (mode === "staying") {

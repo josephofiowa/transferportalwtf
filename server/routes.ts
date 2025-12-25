@@ -241,6 +241,9 @@ export async function registerRoutes(
   app.post(api.announcements.create.path, async (req, res) => {
     try {
       const input = api.announcements.create.input.parse(req.body);
+      console.log("Server received - mode:", input.mode);
+      console.log("Server received - userPhotoBase64 exists:", !!input.userPhotoBase64);
+      console.log("Server received - userPhotoBase64 length:", input.userPhotoBase64?.length || 0);
       const isStaying = input.mode === 'staying';
 
       // 1. Generate Text using GPT with full example context
