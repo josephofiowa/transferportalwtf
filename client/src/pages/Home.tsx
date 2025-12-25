@@ -201,9 +201,9 @@ export default function Home() {
       const fontSize = Math.max(14, Math.floor(canvas.width / 50));
       ctx.font = `500 ${fontSize}px sans-serif`;
       ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-      ctx.textAlign = 'right';
+      ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('transferportal.wtf', canvas.width - 12, canvas.height - 8);
+      ctx.fillText('transferportal.wtf', 12, canvas.height - 8);
       
       // Store the original blob URL for cleanup
       const originalBlobUrl = img.src;
@@ -270,9 +270,9 @@ export default function Home() {
       const fontSize = Math.max(14, Math.floor(canvas.width / 50));
       ctx.font = `500 ${fontSize}px sans-serif`;
       ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-      ctx.textAlign = 'right';
+      ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('transferportal.wtf', canvas.width - 12, canvas.height - 8);
+      ctx.fillText('transferportal.wtf', 12, canvas.height - 8);
       
       URL.revokeObjectURL(img.src);
       
@@ -701,7 +701,7 @@ export default function Home() {
                         alt="Generated Announcement" 
                         className="w-full h-auto object-contain"
                       />
-                      <span className="absolute bottom-2 right-3 text-white/40 text-xs font-medium pointer-events-none select-none">
+                      <span className="absolute bottom-2 left-3 text-white/40 text-xs font-medium pointer-events-none select-none">
                         transferportal.wtf
                       </span>
                     </div>
