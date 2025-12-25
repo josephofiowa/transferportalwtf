@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useCreateAnnouncement } from "@/hooks/use-announcements";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion, AnimatePresence } from "framer-motion";
 import Typewriter from "typewriter-effect";
@@ -19,7 +19,12 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function Home() {
   const [playerName, setPlayerName] = useState("");
-  const [inclusionText, setInclusionText] = useState("");
+  const [includeGod, setIncludeGod] = useState(true);
+  const [includeTeammates, setIncludeTeammates] = useState(true);
+  const [includeCoachingStaff, setIncludeCoachingStaff] = useState(true);
+  const [includeCommunity, setIncludeCommunity] = useState(true);
+  const [includeFamily, setIncludeFamily] = useState(true);
+  const [customInclusion, setCustomInclusion] = useState("");
   const [generatedResult, setGeneratedResult] = useState<AnnouncementResponse | null>(null);
   
   const createMutation = useCreateAnnouncement();
@@ -27,10 +32,22 @@ export default function Home() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Build inclusion text from checkboxes
+    const inclusions: string[] = [];
+    if (includeGod) inclusions.push("God");
+    if (includeTeammates) inclusions.push("Teammates");
+    if (includeCoachingStaff) inclusions.push("Coaching Staff");
+    if (includeCommunity) inclusions.push("Cyclones Community");
+    if (includeFamily) inclusions.push("Family");
+    if (customInclusion.trim()) inclusions.push(customInclusion.trim());
+    
+    const inclusionText = inclusions.length > 0 ? `Include thanks to: ${inclusions.join(", ")}` : undefined;
+    
     try {
       const result = await createMutation.mutateAsync({
         playerName: playerName || undefined,
-        inclusionText: inclusionText || undefined,
+        inclusionText,
       });
       setGeneratedResult(result);
     } catch (error) {
@@ -41,7 +58,12 @@ export default function Home() {
   const handleReset = () => {
     setGeneratedResult(null);
     setPlayerName("");
-    setInclusionText("");
+    setIncludeGod(true);
+    setIncludeTeammates(true);
+    setIncludeCoachingStaff(true);
+    setIncludeCommunity(true);
+    setIncludeFamily(true);
+    setCustomInclusion("");
   };
 
   const handleDownload = async () => {
@@ -141,14 +163,64 @@ export default function Home() {
                     />
                   </div>
 
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-secondary uppercase tracking-wider">What to Include (Optional)</label>
-                    <Textarea
-                      placeholder="e.g. Upon reflection, I want to thank Matt Campbell for his guidance..."
-                      value={inclusionText}
-                      onChange={(e) => setInclusionText(e.target.value)}
-                      className="font-sans text-base leading-relaxed"
-                    />
+                  <div className="space-y-3">
+                    <label className="text-sm font-semibold text-secondary uppercase tracking-wider">Include</label>
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2">
+                        <Checkbox 
+                          id="include-god" 
+                          checked={includeGod} 
+                          onCheckedChange={(checked) => setIncludeGod(checked === true)}
+                          data-testid="checkbox-god"
+                        />
+                        <label htmlFor="include-god" className="text-sm text-foreground cursor-pointer">God</label>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Checkbox 
+                          id="include-teammates" 
+                          checked={includeTeammates} 
+                          onCheckedChange={(checked) => setIncludeTeammates(checked === true)}
+                          data-testid="checkbox-teammates"
+                        />
+                        <label htmlFor="include-teammates" className="text-sm text-foreground cursor-pointer">Teammates</label>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Checkbox 
+                          id="include-coaching" 
+                          checked={includeCoachingStaff} 
+                          onCheckedChange={(checked) => setIncludeCoachingStaff(checked === true)}
+                          data-testid="checkbox-coaching"
+                        />
+                        <label htmlFor="include-coaching" className="text-sm text-foreground cursor-pointer">Coaching Staff</label>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Checkbox 
+                          id="include-community" 
+                          checked={includeCommunity} 
+                          onCheckedChange={(checked) => setIncludeCommunity(checked === true)}
+                          data-testid="checkbox-community"
+                        />
+                        <label htmlFor="include-community" className="text-sm text-foreground cursor-pointer">Cyclones Community</label>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Checkbox 
+                          id="include-family" 
+                          checked={includeFamily} 
+                          onCheckedChange={(checked) => setIncludeFamily(checked === true)}
+                          data-testid="checkbox-family"
+                        />
+                        <label htmlFor="include-family" className="text-sm text-foreground cursor-pointer">Family</label>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Input
+                          placeholder="Other (e.g. specific person or group)"
+                          value={customInclusion}
+                          onChange={(e) => setCustomInclusion(e.target.value)}
+                          className="text-sm"
+                          data-testid="input-custom-inclusion"
+                        />
+                      </div>
+                    </div>
                   </div>
 
                   <Button 
