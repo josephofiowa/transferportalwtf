@@ -732,42 +732,41 @@ export default function Home() {
                       />
                     </div>
                     
-                    <div className="mt-8 p-4 bg-amber-500/20 border border-amber-500/30 rounded-lg space-y-4">
-                      <p className="text-amber-200 text-sm">
-                        {queueAhead > 0 
-                          ? `Due to popularity, there are ${queueAhead} request${queueAhead === 1 ? '' : 's'} ahead of you.`
-                          : "Your request is being processed..."
-                        }
-                      </p>
-                      
-                      <div className="flex flex-wrap items-center gap-3">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={handleCancel}
-                          className="border-amber-500/50 text-amber-100"
-                          data-testid="button-cancel-request"
-                        >
-                          <X className="w-4 h-4 mr-1" />
-                          Cancel
-                        </Button>
+                    {queueAhead > 10 && (
+                      <div className="mt-8 p-4 bg-amber-500/20 border border-amber-500/30 rounded-lg space-y-4">
+                        <p className="text-amber-200 text-sm text-center">
+                          Usage is currently high. You are currently {queueAhead} in the queue.
+                        </p>
                         
-                        <a 
-                          href="https://buymeacoffee.com/josephofiowa" 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          data-testid="link-tip-queue"
-                        >
+                        <div className="flex flex-wrap items-center justify-center gap-3">
                           <Button
-                            variant="secondary"
+                            variant="outline"
                             size="sm"
-                            className="bg-amber-500/30 text-amber-100"
+                            onClick={handleCancel}
+                            className="border-amber-500/50 text-amber-100"
+                            data-testid="button-cancel-request"
                           >
-                            Tip $5 to help keep this app free
+                            <X className="w-4 h-4 mr-1" />
+                            Cancel
                           </Button>
-                        </a>
+                          
+                          <a 
+                            href="https://buymeacoffee.com/josephofiowa" 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            data-testid="link-tip-queue"
+                          >
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              className="bg-amber-500/30 text-amber-100"
+                            >
+                              Tip $5 to help keep this app free
+                            </Button>
+                          </a>
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 </motion.div>
               )}
