@@ -397,7 +397,7 @@ export default function Home() {
     <div className="min-h-screen w-full overflow-x-hidden">
       {/* Service Status Banner */}
       <div className="w-full bg-amber-500 text-black py-2 px-4 text-center text-sm">
-        Due to high requests, service is currently unstable. Usage will be available 12-26-2025. Tip the creator{" "}
+        Due to high requests, service is currently unstable. Usage will be more stable 12-26-2025. Tip the creator{" "}
         <a 
           href="https://buymeacoffee.com/josephofiowa" 
           target="_blank" 
