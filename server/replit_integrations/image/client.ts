@@ -7,13 +7,13 @@ export const ai = new GoogleGenAI({
 });
 
 // Model configuration - swap between these as needed:
-// const IMAGE_MODEL = "gemini-3-pro-image-preview";  // Nano Banana Pro - PRESERVED FOR ROLLBACK
-const IMAGE_MODEL = "gemini-2.5-flash-preview-05-20";  // Gemini 2.5 Flash with image generation
+const IMAGE_MODEL = "gemini-3-pro-image-preview";  // Nano Banana Pro
+// const IMAGE_MODEL = "gemini-2.5-flash-preview-05-20";  // Gemini 2.5 Flash with image generation - PRESERVED FOR FUTURE USE
 
 /**
  * Generate an image and return as base64 data URL.
- * Currently using Gemini 2.5 Flash (gemini-2.5-flash-preview-05-20).
- * To switch back to gemini-3-pro-image-preview, swap the IMAGE_MODEL constant above.
+ * Currently using gemini-3-pro-image-preview (Nano Banana Pro).
+ * To switch to Gemini 2.5 Flash, swap the IMAGE_MODEL constant above.
  * Includes support for multimodal inputs (example images).
  * @param prompt - The text prompt for image generation
  * @param imagePaths - Array of file paths to include as reference images
