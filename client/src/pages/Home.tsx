@@ -225,7 +225,7 @@ export default function Home() {
           </h1>
           
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto font-light">
-            Leaving? Staying? Generate your slop announcements in seconds.
+            Leaving? Staying? Generate your slop announcement in seconds.
           </p>
         </motion.div>
       </section>
