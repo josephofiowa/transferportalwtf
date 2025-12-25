@@ -346,12 +346,12 @@ Here's the text to use on the announcement poster. Use this exact text to place 
           
           imagePrompt = `Make a transfer portal style announcement for Iowa State player ${input.playerName}. IMPORTANT: Use the likeness of the player's actual photo (the first image provided - ${matchedPlayer.filename}) as the face of the player depicted in their helmet and in action shots.
 
-Make the style look like an exciting sports highlight graphic, like the bahmher_transfeer_1766618940944.jpeg example. Have multiple action shots of the player.
+Make the style look like an exciting sports highlight graphic, like the bahmher_transfeer_1766618940944.jpeg and burkle_transfer_1766618940944.jpeg examples. Have multiple action shots of the player.
 
 Here's the text to use on the announcement poster. Use this exact text to place on the image. Do not generate new text in the letter. You can create stylized graphics like Cyclone Nation:
 "${generatedText}"`;
         } else {
-          imagePrompt = `Make a transfer portal style announcement for a hypothetical Iowa State player. Here's a couple example style announcements. Make the style look like an exciting sports highlight graphic, like the bahmher_transfeer_1766618940944.jpeg example.
+          imagePrompt = `Make a transfer portal style announcement for a hypothetical Iowa State player. Here's a couple example style announcements. Make the style look like an exciting sports highlight graphic, like the bahmher_transfeer_1766618940944.jpeg and burkle_transfer_1766618940944.jpeg examples.
 
 Here's the text to use on the announcement poster. Use this exact text to place on the image. Do not generate new text in the letter. You can create stylized graphics like Cyclone Nation:
 
