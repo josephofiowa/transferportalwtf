@@ -18,6 +18,7 @@ interface QueuedRequest {
   wasQueued: boolean;
   queuePosition: number;
   cancelled: boolean;
+  retryCount: number;
 }
 
 class ImageGenerationQueue {
@@ -26,6 +27,7 @@ class ImageGenerationQueue {
   private processing = false;
   private readonly MAX_REQUESTS_PER_MINUTE = 10;
   private readonly WINDOW_MS = 60000;
+  private readonly MAX_RETRIES = 3;
   private activeRequests: Map<string, QueuedRequest> = new Map();
 
   private cleanOldTimestamps(): void {
@@ -74,6 +76,7 @@ class ImageGenerationQueue {
         wasQueued: willNeedToWait,
         queuePosition: positionInQueue,
         cancelled: false,
+        retryCount: 0,
       };
 
       this.queue.push(request);
@@ -169,10 +172,17 @@ class ImageGenerationQueue {
       } catch (error) {
         console.error(`[Queue] Request ${request.id} failed:`, error);
         
-        if (error instanceof Error && error.message.includes("429")) {
-          console.log(`[Queue] 429 rate limit hit, waiting 30 seconds before retry...`);
+        const is429 = error instanceof Error && (error.message.includes("429") || error.message.includes("RESOURCE_EXHAUSTED"));
+        
+        if (is429 && request.retryCount < this.MAX_RETRIES) {
+          request.retryCount++;
+          console.log(`[Queue] 429 rate limit hit, retry ${request.retryCount}/${this.MAX_RETRIES}. Waiting 30 seconds...`);
           this.queue.unshift(request);
           await new Promise(r => setTimeout(r, 30000));
+        } else if (is429) {
+          console.log(`[Queue] Request ${request.id} failed after ${this.MAX_RETRIES} retries due to rate limiting`);
+          this.activeRequests.delete(request.id);
+          request.reject(new Error("RATE_LIMIT_EXCEEDED: Generation failed due to high demand. Please try again later."));
         } else {
           this.activeRequests.delete(request.id);
           request.reject(error instanceof Error ? error : new Error(String(error)));

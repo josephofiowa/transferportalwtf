@@ -38,9 +38,14 @@ export function useCreateAnnouncement() {
       if (error.name === "AbortError") {
         return;
       }
+      
+      const isRateLimit = error.message.includes("RATE_LIMIT_EXCEEDED") || error.message.includes("high demand");
+      
       toast({
-        title: "Error",
-        description: error.message,
+        title: isRateLimit ? "Generation Failed" : "Error",
+        description: isRateLimit 
+          ? "Due to high demand, we couldn't generate your image. Please try again later."
+          : error.message,
         variant: "destructive",
       });
     },
