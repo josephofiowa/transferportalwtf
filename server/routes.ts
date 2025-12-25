@@ -516,5 +516,31 @@ Here's the text to use on the announcement poster. Use this exact text to place 
     res.json({ length: imageQueue.getQueueLength() });
   });
 
+  // Email subscription endpoint for quota reset notifications
+  app.post("/api/subscribe", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email || typeof email !== "string") {
+        return res.status(400).json({ message: "Email is required" });
+      }
+      
+      // Basic email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        return res.status(400).json({ message: "Invalid email format" });
+      }
+      
+      await storage.addEmailSubscriber(email);
+      res.json({ success: true, message: "Subscribed successfully" });
+    } catch (err) {
+      if (err instanceof Error && err.message.includes("duplicate")) {
+        return res.status(409).json({ message: "Email already subscribed" });
+      }
+      console.error("Error subscribing email:", err);
+      res.status(500).json({ message: "Failed to subscribe" });
+    }
+  });
+
   return httpServer;
 }

@@ -44,6 +44,9 @@ export default function Home() {
   const [queueAhead, setQueueAhead] = useState<number>(0);
   const [isCancelled, setIsCancelled] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const [subscribeEmail, setSubscribeEmail] = useState("");
+  const [isSubscribing, setIsSubscribing] = useState(false);
+  const [subscribeSuccess, setSubscribeSuccess] = useState(false);
   
   const createMutation = useCreateAnnouncement();
   const { toast } = useToast();
@@ -393,6 +396,44 @@ export default function Home() {
     handleDownload();
   };
 
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!subscribeEmail || isSubscribing) return;
+    
+    setIsSubscribing(true);
+    try {
+      const res = await fetch('/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: subscribeEmail }),
+      });
+      
+      if (res.ok) {
+        setSubscribeSuccess(true);
+        setSubscribeEmail("");
+        toast({
+          title: "Subscribed!",
+          description: "You'll be notified when limits reset.",
+        });
+      } else {
+        const data = await res.json();
+        toast({
+          title: "Subscription Failed",
+          description: data.message || "Please try again.",
+          variant: "destructive",
+        });
+      }
+    } catch {
+      toast({
+        title: "Error",
+        description: "Failed to subscribe. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubscribing(false);
+    }
+  };
+
   return (
     <div className="min-h-screen w-full overflow-x-hidden">
       {/* Service Status Banner */}
@@ -428,6 +469,41 @@ export default function Home() {
           </p>
         </motion.div>
       </section>
+
+      {/* Quota Exhausted Notice */}
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+        <Card className="glass-panel overflow-hidden relative border-primary/30">
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-secondary to-primary" />
+          <CardContent className="p-6 text-center">
+            <h3 className="text-2xl font-bold text-primary mb-3">December 25, 2025 Quota Fully Exhausted</h3>
+            <p className="text-muted-foreground mb-4">
+              250/250 announcements generated for December 25. Want to be first to know when limits reset on December 26? Enter your email.
+            </p>
+            {subscribeSuccess ? (
+              <p className="text-secondary font-semibold">You're subscribed! We'll notify you when limits reset.</p>
+            ) : (
+              <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 justify-center items-center max-w-md mx-auto">
+                <Input
+                  type="email"
+                  placeholder="your@email.com"
+                  value={subscribeEmail}
+                  onChange={(e) => setSubscribeEmail(e.target.value)}
+                  className="flex-1"
+                  required
+                  data-testid="input-subscribe-email"
+                />
+                <Button 
+                  type="submit" 
+                  disabled={isSubscribing}
+                  data-testid="button-subscribe"
+                >
+                  {isSubscribing ? "Subscribing..." : "Notify Me"}
+                </Button>
+              </form>
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">

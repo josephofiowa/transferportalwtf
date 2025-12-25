@@ -32,6 +32,19 @@ export const stats = pgTable("stats", {
   value: integer("value").notNull().default(0),
 });
 
+export const emailSubscribers = pgTable("email_subscribers", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertEmailSubscriberSchema = createInsertSchema(emailSubscribers).pick({
+  email: true,
+});
+
+export type EmailSubscriber = typeof emailSubscribers.$inferSelect;
+export type InsertEmailSubscriber = z.infer<typeof insertEmailSubscriberSchema>;
+
 export const insertAnnouncementSchema = createInsertSchema(announcements).pick({
   playerName: true,
   inclusionText: true,

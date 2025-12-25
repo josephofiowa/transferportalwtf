@@ -3,14 +3,17 @@ import { eq, sql } from "drizzle-orm";
 import {
   announcements,
   stats,
+  emailSubscribers,
   type InsertAnnouncement,
   type Announcement,
+  type EmailSubscriber,
 } from "@shared/schema";
 
 export interface IStorage {
   createAnnouncement(announcement: InsertAnnouncement & { generatedText: string; imageUrl: string }): Promise<Announcement>;
   incrementStat(key: string): Promise<number>;
   getStat(key: string): Promise<number>;
+  addEmailSubscriber(email: string): Promise<EmailSubscriber>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -40,6 +43,14 @@ export class DatabaseStorage implements IStorage {
       .from(stats)
       .where(eq(stats.key, key));
     return result[0]?.value ?? 0;
+  }
+
+  async addEmailSubscriber(email: string): Promise<EmailSubscriber> {
+    const [subscriber] = await db
+      .insert(emailSubscribers)
+      .values({ email })
+      .returning();
+    return subscriber;
   }
 }
 
