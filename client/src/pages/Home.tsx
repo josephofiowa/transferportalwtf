@@ -303,7 +303,7 @@ export default function Home() {
                           data-testid="checkbox-custom"
                         />
                         <Input
-                          placeholder={mode === "staying" ? "Other (e.g. things you're proud to be staying for)" : "Other (e.g. specific person or group)"}
+                          placeholder={mode === "staying" ? "Other (e.g. Cyclone Larry, Busch Light)" : "Other (e.g. specific person or group)"}
                           value={customInclusion}
                           onChange={(e) => setCustomInclusion(e.target.value)}
                           className="text-sm flex-1"
