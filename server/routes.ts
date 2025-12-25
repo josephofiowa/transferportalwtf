@@ -9,24 +9,15 @@ import path from "path";
 
 import { generateImage, ai } from "./replit_integrations/image/client";
 
-// Function to extract jersey number from player headshot using Gemini Flash
-async function getJerseyNumber(imagePath: string, playerName: string): Promise<string | null> {
+// Function to get jersey number from player name using Gemini Flash
+async function getJerseyNumber(playerName: string): Promise<string | null> {
   try {
-    const imageData = fs.readFileSync(imagePath);
-    const base64Image = imageData.toString("base64");
-    
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
       contents: [{
         role: "user",
         parts: [
-          { text: `Look at this Iowa State football player headshot. The player's name is ${playerName}. What jersey number is this player wearing? Respond with ONLY the number (e.g., "12" or "7"). If you cannot see a jersey number clearly, respond with "unknown".` },
-          {
-            inlineData: {
-              data: base64Image,
-              mimeType: "image/jpeg",
-            },
-          },
+          { text: `What is ${playerName}'s jersey number on the Iowa State Cyclones football team? Respond with ONLY the number (e.g., "12" or "7"). If you don't know, respond with "unknown".` },
         ],
       }],
     });
@@ -387,8 +378,8 @@ Here's the text to use on the announcement poster. Use this exact text to place 
           console.log(`Found matching player headshot: ${matchedPlayer.filename} for "${input.playerName}"`);
           exampleImages.unshift(matchedPlayer.fullPath); // Add headshot first so it's prominent
           
-          // Get jersey number from player headshot using Gemini Flash
-          const jerseyNumber = await getJerseyNumber(matchedPlayer.fullPath, input.playerName || "");
+          // Get jersey number from player name using Gemini Flash
+          const jerseyNumber = await getJerseyNumber(input.playerName || "");
           const jerseyInstruction = jerseyNumber 
             ? `IMPORTANT: When showing images of the player in their jersey in action shots, use the correct jersey number: ${jerseyNumber}.` 
             : "";
