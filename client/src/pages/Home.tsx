@@ -124,9 +124,9 @@ export default function Home() {
             <span className="text-secondary font-bold tracking-wider text-sm uppercase">Official Transfer Portal Generator</span>
           </div>
           
-          <h1 className="text-6xl md:text-8xl font-black mb-4 tracking-tighter leading-[0.9]">
-            <span className="text-gradient-cardinal block">CYCLONE</span>
-            <span className="text-white block">NATION</span>
+          <h1 className="text-6xl md:text-8xl font-black mb-4 tracking-tighter leading-[0.9] whitespace-nowrap flex-wrap">
+            <span className="text-gradient-cardinal">CYCLONE</span>{" "}
+            <span className="text-white">NATION</span>
           </h1>
           
           <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto font-light">
