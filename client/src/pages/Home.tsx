@@ -212,11 +212,19 @@ export default function Home() {
                         <label htmlFor="include-family" className="text-sm text-foreground cursor-pointer">Family</label>
                       </div>
                       <div className="flex items-center gap-2">
+                        <Checkbox 
+                          id="include-custom" 
+                          checked={customInclusion.trim().length > 0}
+                          onCheckedChange={(checked) => {
+                            if (!checked) setCustomInclusion("");
+                          }}
+                          data-testid="checkbox-custom"
+                        />
                         <Input
                           placeholder="Other (e.g. specific person or group)"
                           value={customInclusion}
                           onChange={(e) => setCustomInclusion(e.target.value)}
-                          className="text-sm"
+                          className="text-sm flex-1"
                           data-testid="input-custom-inclusion"
                         />
                       </div>
