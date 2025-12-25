@@ -361,9 +361,9 @@ export default function Home() {
           target="_blank" 
           rel="noopener noreferrer"
           className="underline font-semibold"
-          data-testid="link-buy-compute"
+          data-testid="link-support"
         >here</a>{" "}
-        to buy compute. AHF.
+        to support. AHF.
       </div>
       {/* Hero Section */}
       <section className="relative w-full pt-16 pb-8 px-4 flex flex-col items-center justify-center text-center space-y-6">
