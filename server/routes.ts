@@ -120,7 +120,11 @@ export async function registerRoutes(
       let systemPrompt: string;
 
       if (isStaying) {
-        userPrompt = `Write an announcement for an Iowa State football person${input.playerName ? ` named ${input.playerName}` : ""} that makes it sound like they are going to leave ISU football to enter the transfer portal. Include highlights from throughout the 2025 ISU season. Build up the announcement like a normal transfer portal letter, but instead of ending with "I have decided to enter the Transfer Portal," have it end with a twist revealing they're staying, something like "With that said, I will never be leaving Cyclone Nation. I love this team too much, even in the highs and lows." or similar.
+        userPrompt = `Write an announcement (about 300 words) for an Iowa State football person${input.playerName ? ` named ${input.playerName}` : ""} that makes it sound like they are going to leave ISU football to enter the transfer portal. 
+
+Include at least one specific highlight from the 2025 ISU season, such as: beating the Iowa Hawkeyes, winning the season opener in Dublin, a memorable Big 12 victory, or another exciting moment you can ideate.
+
+Build up the announcement like a normal transfer portal letter, but instead of ending with "I have decided to enter the Transfer Portal," have it end with a twist revealing they're staying, something like "With that said, I will never be leaving Cyclone Nation. I love this team too much, even in the highs and lows." or similar.
 ${input.inclusionText ? `Include these specific details: ${input.inclusionText}` : ""}
 
 Style Guide Example:
