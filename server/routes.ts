@@ -415,6 +415,10 @@ Here's the text to use on the announcement poster. Use this exact text to place 
         imageUrl,
       });
 
+      // 4. Increment the image generation counter
+      const count = await storage.incrementStat("images_generated");
+      console.log(`Total images generated: ${count}`);
+
       res.status(201).json(announcement);
     } catch (err) {
       console.error("Error generating announcement:", err);

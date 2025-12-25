@@ -1,12 +1,16 @@
 import { db } from "./db";
+import { eq, sql } from "drizzle-orm";
 import {
   announcements,
+  stats,
   type InsertAnnouncement,
   type Announcement,
 } from "@shared/schema";
 
 export interface IStorage {
   createAnnouncement(announcement: InsertAnnouncement & { generatedText: string; imageUrl: string }): Promise<Announcement>;
+  incrementStat(key: string): Promise<number>;
+  getStat(key: string): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -16,6 +20,26 @@ export class DatabaseStorage implements IStorage {
       .values(announcement)
       .returning();
     return newAnnouncement;
+  }
+
+  async incrementStat(key: string): Promise<number> {
+    const result = await db
+      .insert(stats)
+      .values({ key, value: 1 })
+      .onConflictDoUpdate({
+        target: stats.key,
+        set: { value: sql`${stats.value} + 1` },
+      })
+      .returning();
+    return result[0].value;
+  }
+
+  async getStat(key: string): Promise<number> {
+    const result = await db
+      .select()
+      .from(stats)
+      .where(eq(stats.key, key));
+    return result[0]?.value ?? 0;
   }
 }
 

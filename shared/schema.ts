@@ -26,6 +26,12 @@ export const messages = pgTable("messages", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const stats = pgTable("stats", {
+  id: serial("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  value: integer("value").notNull().default(0),
+});
+
 export const insertAnnouncementSchema = createInsertSchema(announcements).pick({
   playerName: true,
   inclusionText: true,
