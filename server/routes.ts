@@ -180,7 +180,7 @@ Here's the text to use on the announcement poster. Use this exact text to place 
           "attached_assets/bahmher_transfeer_1766618940944.jpeg",
           "attached_assets/burkle_transfer_1766618940944.jpeg"
         ];
-        imagePrompt = `Make a transfer portal style announcement for a hypothetical Iowa State player. Here's a couple example style announcements.
+        imagePrompt = `Make a transfer portal style announcement for a hypothetical Iowa State player. Here's a couple example style announcements. Make the style look like an exciting sports highlight graphic, like the bahmher_transfeer_1766618940944.jpeg example.
 
 Here's the text to use on the announcement poster. Use this exact text to place on the image. Do not generate new text in the letter. You can create stylized graphics like Cyclone Nation:
 
