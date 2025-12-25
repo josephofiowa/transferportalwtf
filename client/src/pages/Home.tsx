@@ -475,12 +475,12 @@ export default function Home() {
         <Card className="glass-panel overflow-hidden relative border-primary/30">
           <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-secondary to-primary" />
           <CardContent className="p-6 text-center">
-            <h3 className="text-2xl font-bold text-primary mb-3">December 25, 2025 Quota Fully Exhausted</h3>
+            <h3 className="text-2xl font-bold text-primary mb-3">⚠️ December 25, 2025 Quota Fully Exhausted</h3>
             <p className="text-muted-foreground mb-4">
               250/250 announcements generated for December 25. Want to be first to know when limits reset on December 26? Enter your email.
             </p>
             {subscribeSuccess ? (
-              <p className="text-secondary font-semibold">You're subscribed! We'll notify you when limits reset.</p>
+              <p className="text-secondary">I will <span className="font-bold">notify you.</span></p>
             ) : (
               <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 justify-center items-center max-w-md mx-auto">
                 <Input
