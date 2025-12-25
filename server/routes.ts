@@ -470,6 +470,17 @@ Here's the text to use on the announcement poster. Use this exact text to place 
           field: err.errors[0].path.join('.'),
         });
       }
+      
+      // Check for rate limit error and return user-friendly message
+      if (err instanceof Error && err.message.includes("RATE_LIMIT_EXCEEDED")) {
+        if (!res.writableEnded) {
+          return res.status(503).json({ 
+            message: "Generation failed due to high demand. Please try again later." 
+          });
+        }
+        return;
+      }
+      
       if (!res.writableEnded) {
         res.status(500).json({ message: "Failed to generate announcement" });
       }
