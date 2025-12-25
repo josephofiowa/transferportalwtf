@@ -349,7 +349,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen w-full pb-20 overflow-x-hidden">
+    <div className="min-h-screen w-full overflow-x-hidden">
       {/* Hero Section */}
       <section className="relative w-full pt-16 pb-8 px-4 flex flex-col items-center justify-center text-center space-y-6">
         <motion.div
