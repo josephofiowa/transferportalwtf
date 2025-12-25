@@ -758,7 +758,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="w-full pt-8 pb-4 px-4 text-center border-t border-white/10 mt-12">
         <p className="text-muted-foreground text-sm mb-2">
-          Support ISU football NIL{" "}
+          ISU football NIL is{" "}
           <a 
             href="https://www.wewillcollective.com/donate" 
             target="_blank" 
