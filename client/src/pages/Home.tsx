@@ -27,6 +27,8 @@ export default function Home() {
   const [includeCoachingStaff, setIncludeCoachingStaff] = useState(true);
   const [includeCommunity, setIncludeCommunity] = useState(true);
   const [includeFamily, setIncludeFamily] = useState(true);
+  const [includeSeasonTickets, setIncludeSeasonTickets] = useState(true);
+  const [includeTailgate, setIncludeTailgate] = useState(true);
   const [customInclusion, setCustomInclusion] = useState("");
   const [generatedResult, setGeneratedResult] = useState<AnnouncementResponse | null>(null);
   
@@ -36,16 +38,24 @@ export default function Home() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Build inclusion text from checkboxes
+    // Build inclusion text from checkboxes based on mode
     const inclusions: string[] = [];
-    if (includeGod) inclusions.push("God");
-    if (includeTeammates) inclusions.push("Teammates");
-    if (includeCoachingStaff) inclusions.push("Coaching Staff");
-    if (includeCommunity) inclusions.push("Cyclones Community");
-    if (includeFamily) inclusions.push("Family");
+    if (mode === "staying") {
+      if (includeSeasonTickets) inclusions.push("Keeping My Season Tickets");
+      if (includeTailgate) inclusions.push("Never Missing A Tailgate");
+      if (includeCommunity) inclusions.push("Cyclones Community");
+    } else {
+      if (includeGod) inclusions.push("God");
+      if (includeTeammates) inclusions.push("Teammates");
+      if (includeCoachingStaff) inclusions.push("Coaching Staff");
+      if (includeCommunity) inclusions.push("Cyclones Community");
+      if (includeFamily) inclusions.push("Family");
+    }
     if (customInclusion.trim()) inclusions.push(customInclusion.trim());
     
-    const inclusionText = inclusions.length > 0 ? `Include thanks to: ${inclusions.join(", ")}` : undefined;
+    const inclusionText = inclusions.length > 0 
+      ? (mode === "staying" ? `Include reasons for staying: ${inclusions.join(", ")}` : `Include thanks to: ${inclusions.join(", ")}`)
+      : undefined;
     
     try {
       const result = await createMutation.mutateAsync({
@@ -68,6 +78,8 @@ export default function Home() {
     setIncludeCoachingStaff(true);
     setIncludeCommunity(true);
     setIncludeFamily(true);
+    setIncludeSeasonTickets(true);
+    setIncludeTailgate(true);
     setCustomInclusion("");
   };
 
@@ -192,7 +204,7 @@ export default function Home() {
                   <div className="space-y-2">
                     <label className="text-sm font-semibold text-secondary uppercase tracking-wider">Name</label>
                     <Input
-                      placeholder="e.g. Rocco Becht"
+                      placeholder={mode === "staying" ? "e.g. Jake Brend" : "e.g. Rocco Becht"}
                       value={playerName}
                       onChange={(e) => setPlayerName(e.target.value)}
                       className="text-lg font-display tracking-wide"
@@ -202,51 +214,85 @@ export default function Home() {
                   <div className="space-y-3">
                     <label className="text-sm font-semibold text-secondary uppercase tracking-wider">Include</label>
                     <div className="space-y-3">
-                      <div className="flex items-center gap-2">
-                        <Checkbox 
-                          id="include-god" 
-                          checked={includeGod} 
-                          onCheckedChange={(checked) => setIncludeGod(checked === true)}
-                          data-testid="checkbox-god"
-                        />
-                        <label htmlFor="include-god" className="text-sm text-foreground cursor-pointer">God</label>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Checkbox 
-                          id="include-teammates" 
-                          checked={includeTeammates} 
-                          onCheckedChange={(checked) => setIncludeTeammates(checked === true)}
-                          data-testid="checkbox-teammates"
-                        />
-                        <label htmlFor="include-teammates" className="text-sm text-foreground cursor-pointer">Teammates</label>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Checkbox 
-                          id="include-coaching" 
-                          checked={includeCoachingStaff} 
-                          onCheckedChange={(checked) => setIncludeCoachingStaff(checked === true)}
-                          data-testid="checkbox-coaching"
-                        />
-                        <label htmlFor="include-coaching" className="text-sm text-foreground cursor-pointer">Coaching Staff</label>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Checkbox 
-                          id="include-community" 
-                          checked={includeCommunity} 
-                          onCheckedChange={(checked) => setIncludeCommunity(checked === true)}
-                          data-testid="checkbox-community"
-                        />
-                        <label htmlFor="include-community" className="text-sm text-foreground cursor-pointer">Cyclones Community</label>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Checkbox 
-                          id="include-family" 
-                          checked={includeFamily} 
-                          onCheckedChange={(checked) => setIncludeFamily(checked === true)}
-                          data-testid="checkbox-family"
-                        />
-                        <label htmlFor="include-family" className="text-sm text-foreground cursor-pointer">Family</label>
-                      </div>
+                      {mode === "staying" ? (
+                        <>
+                          <div className="flex items-center gap-2">
+                            <Checkbox 
+                              id="include-season-tickets" 
+                              checked={includeSeasonTickets} 
+                              onCheckedChange={(checked) => setIncludeSeasonTickets(checked === true)}
+                              data-testid="checkbox-season-tickets"
+                            />
+                            <label htmlFor="include-season-tickets" className="text-sm text-foreground cursor-pointer">Keeping My Season Tickets</label>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Checkbox 
+                              id="include-tailgate" 
+                              checked={includeTailgate} 
+                              onCheckedChange={(checked) => setIncludeTailgate(checked === true)}
+                              data-testid="checkbox-tailgate"
+                            />
+                            <label htmlFor="include-tailgate" className="text-sm text-foreground cursor-pointer">Never Missing A Tailgate</label>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Checkbox 
+                              id="include-community" 
+                              checked={includeCommunity} 
+                              onCheckedChange={(checked) => setIncludeCommunity(checked === true)}
+                              data-testid="checkbox-community"
+                            />
+                            <label htmlFor="include-community" className="text-sm text-foreground cursor-pointer">Cyclones Community</label>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="flex items-center gap-2">
+                            <Checkbox 
+                              id="include-god" 
+                              checked={includeGod} 
+                              onCheckedChange={(checked) => setIncludeGod(checked === true)}
+                              data-testid="checkbox-god"
+                            />
+                            <label htmlFor="include-god" className="text-sm text-foreground cursor-pointer">God</label>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Checkbox 
+                              id="include-teammates" 
+                              checked={includeTeammates} 
+                              onCheckedChange={(checked) => setIncludeTeammates(checked === true)}
+                              data-testid="checkbox-teammates"
+                            />
+                            <label htmlFor="include-teammates" className="text-sm text-foreground cursor-pointer">Teammates</label>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Checkbox 
+                              id="include-coaching" 
+                              checked={includeCoachingStaff} 
+                              onCheckedChange={(checked) => setIncludeCoachingStaff(checked === true)}
+                              data-testid="checkbox-coaching"
+                            />
+                            <label htmlFor="include-coaching" className="text-sm text-foreground cursor-pointer">Coaching Staff</label>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Checkbox 
+                              id="include-community" 
+                              checked={includeCommunity} 
+                              onCheckedChange={(checked) => setIncludeCommunity(checked === true)}
+                              data-testid="checkbox-community"
+                            />
+                            <label htmlFor="include-community" className="text-sm text-foreground cursor-pointer">Cyclones Community</label>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Checkbox 
+                              id="include-family" 
+                              checked={includeFamily} 
+                              onCheckedChange={(checked) => setIncludeFamily(checked === true)}
+                              data-testid="checkbox-family"
+                            />
+                            <label htmlFor="include-family" className="text-sm text-foreground cursor-pointer">Family</label>
+                          </div>
+                        </>
+                      )}
                       <div className="flex items-center gap-2">
                         <Checkbox 
                           id="include-custom" 
@@ -257,7 +303,7 @@ export default function Home() {
                           data-testid="checkbox-custom"
                         />
                         <Input
-                          placeholder="Other (e.g. specific person or group)"
+                          placeholder={mode === "staying" ? "Other (e.g. things you're proud to be staying for)" : "Other (e.g. specific person or group)"}
                           value={customInclusion}
                           onChange={(e) => setCustomInclusion(e.target.value)}
                           className="text-sm flex-1"
