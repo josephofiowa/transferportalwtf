@@ -13,6 +13,12 @@ export const announcementResponseSchema = z.object({
   createdAt: z.any().nullable(),
   wasQueued: z.boolean().optional(),
   queuePosition: z.number().optional(),
+  requestId: z.string().optional(),
+});
+
+export const queueStatusResponseSchema = z.object({
+  position: z.number(),
+  total: z.number(),
 });
 
 export const api = {
@@ -27,6 +33,31 @@ export const api = {
       responses: {
         201: announcementResponseSchema,
         500: z.object({ message: z.string() }),
+      },
+    },
+  },
+  queue: {
+    status: {
+      method: 'GET' as const,
+      path: '/api/queue/status/:requestId',
+      responses: {
+        200: queueStatusResponseSchema,
+        404: z.object({ message: z.string() }),
+      },
+    },
+    cancel: {
+      method: 'DELETE' as const,
+      path: '/api/queue/:requestId',
+      responses: {
+        200: z.object({ success: z.boolean() }),
+        404: z.object({ message: z.string() }),
+      },
+    },
+    length: {
+      method: 'GET' as const,
+      path: '/api/queue/length',
+      responses: {
+        200: z.object({ length: z.number() }),
       },
     },
   },

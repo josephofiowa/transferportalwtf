@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useCreateAnnouncement } from "@/hooks/use-announcements";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +18,8 @@ import {
   RefreshCw, 
   Sparkles,
   ArrowRight,
-  Mail
+  Mail,
+  X
 } from "lucide-react";
 import { SiX, SiFacebook, SiInstagram } from "react-icons/si";
 import { type AnnouncementResponse, type AnnouncementMode } from "@shared/routes";
@@ -40,11 +41,48 @@ export default function Home() {
   const [userPhoto, setUserPhoto] = useState<File | null>(null);
   const [userPhotoPreview, setUserPhotoPreview] = useState<string | null>(null);
   const [generatedResult, setGeneratedResult] = useState<AnnouncementResponse | null>(null);
+  const [queueAhead, setQueueAhead] = useState<number>(0);
+  const [isCancelled, setIsCancelled] = useState(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
   
   const createMutation = useCreateAnnouncement();
   const { toast } = useToast();
 
+  const fetchQueueLength = async (): Promise<number> => {
+    try {
+      const res = await fetch('/api/queue/length');
+      if (res.ok) {
+        const data = await res.json();
+        return data.length || 0;
+      }
+    } catch {
+      // Ignore errors
+    }
+    return 0;
+  };
+
+  const handleCancel = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setIsCancelled(true);
+    toast({
+      title: "Request Cancelled",
+      description: "Your announcement request has been cancelled.",
+    });
+  };
+
   const runGeneration = async () => {
+    // Reset cancelled state and create new AbortController
+    setIsCancelled(false);
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    
+    // Fetch current queue length before starting
+    const currentQueueLength = await fetchQueueLength();
+    setQueueAhead(currentQueueLength);
+    
     // Build inclusion text from checkboxes based on mode
     const inclusions: string[] = [];
     if (mode === "staying") {
@@ -67,14 +105,19 @@ export default function Home() {
     
     try {
       const result = await createMutation.mutateAsync({
-        playerName: playerName || undefined,
-        inclusionText,
-        mode,
-        userPhotoBase64: userPhotoPreview || undefined,
+        data: {
+          playerName: playerName || undefined,
+          inclusionText,
+          mode,
+          userPhotoBase64: userPhotoPreview || undefined,
+        },
+        signal: controller.signal,
       });
       setGeneratedResult(result);
     } catch (error) {
-      // Error handled in hook
+      // Error handled in hook (or was cancelled)
+    } finally {
+      abortControllerRef.current = null;
     }
   };
 
@@ -689,17 +732,41 @@ export default function Home() {
                       />
                     </div>
                     
-                    <div className="mt-8 p-4 bg-amber-500/20 border border-amber-500/30 rounded-lg">
+                    <div className="mt-8 p-4 bg-amber-500/20 border border-amber-500/30 rounded-lg space-y-4">
                       <p className="text-amber-200 text-sm">
-                        Due to high usage, your request has been added to the queue. This may take a minute. Want to support this site to make it work faster? You can{" "}
+                        {queueAhead > 0 
+                          ? `Due to popularity, there are ${queueAhead} request${queueAhead === 1 ? '' : 's'} ahead of you.`
+                          : "Your request is being processed..."
+                        }
+                      </p>
+                      
+                      <div className="flex flex-wrap items-center gap-3">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handleCancel}
+                          className="border-amber-500/50 text-amber-100"
+                          data-testid="button-cancel-request"
+                        >
+                          <X className="w-4 h-4 mr-1" />
+                          Cancel
+                        </Button>
+                        
                         <a 
                           href="https://buymeacoffee.com/josephofiowa" 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className="underline font-semibold text-amber-100"
-                          data-testid="link-support-queue"
-                        >here</a>.
-                      </p>
+                          data-testid="link-tip-queue"
+                        >
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            className="bg-amber-500/30 text-amber-100"
+                          >
+                            Tip $5 to help keep this app free
+                          </Button>
+                        </a>
+                      </div>
                     </div>
                   </div>
                 </motion.div>

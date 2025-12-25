@@ -2,17 +2,22 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, type CreateAnnouncementRequest } from "@shared/routes";
 import { useToast } from "@/hooks/use-toast";
 
+interface CreateAnnouncementParams {
+  data: CreateAnnouncementRequest;
+  signal?: AbortSignal;
+}
+
 export function useCreateAnnouncement() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async (data: CreateAnnouncementRequest) => {
-      // For create operations, we post to the path
+    mutationFn: async ({ data, signal }: CreateAnnouncementParams) => {
       const res = await fetch(api.announcements.create.path, {
         method: api.announcements.create.method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
+        signal,
       });
 
       if (!res.ok) {
@@ -20,7 +25,6 @@ export function useCreateAnnouncement() {
         throw new Error(errorData.message || "Failed to create announcement");
       }
 
-      // Parse response with Zod schema
       return api.announcements.create.responses[201].parse(await res.json());
     },
     onSuccess: () => {
@@ -28,10 +32,12 @@ export function useCreateAnnouncement() {
         title: "Announcement Created!",
         description: "Your transfer portal graphic is ready.",
       });
-      // Invalidate queries if we had a list, but we mainly just need the return value here
       queryClient.invalidateQueries({ queryKey: ["/api/announcements"] });
     },
     onError: (error) => {
+      if (error.name === "AbortError") {
+        return;
+      }
       toast({
         title: "Error",
         description: error.message,

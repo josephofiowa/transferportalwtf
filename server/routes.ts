@@ -406,7 +406,30 @@ Here's the text to use on the announcement poster. Use this exact text to place 
 
       console.log("Image Prompt:", imagePrompt);
 
-      const { imageUrl, wasQueued, queuePosition } = await imageQueue.enqueue(imagePrompt, exampleImages, userPhotos);
+      // Track requestId for abort handling
+      let currentRequestId: string | null = null;
+      let aborted = false;
+
+      // Listen for client abort (connection closed)
+      req.on('close', () => {
+        if (!res.writableEnded && currentRequestId) {
+          console.log(`[Route] Client disconnected, cancelling request ${currentRequestId}`);
+          aborted = true;
+          imageQueue.cancelRequest(currentRequestId);
+        }
+      });
+
+      const { imageUrl, wasQueued, queuePosition, requestId } = await imageQueue.enqueue(
+        imagePrompt, 
+        exampleImages, 
+        userPhotos,
+        (id) => { currentRequestId = id; }
+      );
+      
+      if (aborted) {
+        console.log(`[Route] Request ${requestId} was aborted during processing`);
+        return; // Response already ended
+      }
       
       if (wasQueued) {
         console.log(`Request was queued at position ${queuePosition}`);
@@ -428,8 +451,18 @@ Here's the text to use on the announcement poster. Use this exact text to place 
         ...announcement,
         wasQueued,
         queuePosition,
+        requestId,
       });
     } catch (err) {
+      // Check if request was cancelled by user
+      if (err instanceof Error && err.message === "Request cancelled by user") {
+        console.log("[Route] Request was cancelled by user");
+        if (!res.writableEnded) {
+          return res.status(499).json({ message: "Request cancelled" });
+        }
+        return;
+      }
+      
       console.error("Error generating announcement:", err);
       if (err instanceof z.ZodError) {
         return res.status(400).json({
@@ -437,8 +470,39 @@ Here's the text to use on the announcement poster. Use this exact text to place 
           field: err.errors[0].path.join('.'),
         });
       }
-      res.status(500).json({ message: "Failed to generate announcement" });
+      if (!res.writableEnded) {
+        res.status(500).json({ message: "Failed to generate announcement" });
+      }
     }
+  });
+
+  // Queue status endpoint
+  app.get("/api/queue/status/:requestId", (req, res) => {
+    const { requestId } = req.params;
+    const status = imageQueue.getQueueStatus(requestId);
+    
+    if (!status) {
+      return res.status(404).json({ message: "Request not found in queue" });
+    }
+    
+    res.json(status);
+  });
+
+  // Queue cancel endpoint
+  app.delete("/api/queue/:requestId", (req, res) => {
+    const { requestId } = req.params;
+    const cancelled = imageQueue.cancelRequest(requestId);
+    
+    if (!cancelled) {
+      return res.status(404).json({ message: "Request not found or already completed" });
+    }
+    
+    res.json({ success: true });
+  });
+
+  // Queue length endpoint
+  app.get("/api/queue/length", (_req, res) => {
+    res.json({ length: imageQueue.getQueueLength() });
   });
 
   return httpServer;
