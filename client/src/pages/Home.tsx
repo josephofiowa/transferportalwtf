@@ -561,7 +561,7 @@ export default function Home() {
                   {mode === "staying" && (
                     <div className="space-y-2">
                       <label className="text-xl font-bold text-secondary uppercase tracking-wider">Photo (Optional)</label>
-                      <p className="text-white text-sm mb-3">Show yourself on your announcement poster</p>
+                      <p className="text-white text-sm mb-3">Be the star in your poster</p>
                       
                       {userPhotoPreview ? (
                         <div className="relative inline-block">
