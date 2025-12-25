@@ -121,7 +121,7 @@ ${EXAMPLES_CONTEXT}`;
       const generatedText = completion.choices[0].message.content || "Thank you Cyclone Nation.";
       console.log("Generated Text:", generatedText);
 
-      // 2. Generate Image using Nano Banana (Gemini 2.5 Flash Image)
+      // 2. Generate Image using Nano Banana Pro (Gemini 3 Pro Image Preview)
       const exampleImages = [
         "attached_assets/bacon_transfer_1766618940943.jpeg",
         "attached_assets/rocco_transfer_1766618940944.jpeg",

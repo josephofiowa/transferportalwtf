@@ -12,7 +12,7 @@ export const ai = new GoogleGenAI({
 
 /**
  * Generate an image and return as base64 data URL.
- * Uses gemini-2.5-flash-image model via Replit AI Integrations.
+ * Uses gemini-3-pro-image-preview (Nano Banana Pro) model via Replit AI Integrations.
  * Includes support for multimodal inputs (example images).
  */
 export async function generateImage(prompt: string, imagePaths: string[] = []): Promise<string> {
@@ -30,7 +30,7 @@ export async function generateImage(prompt: string, imagePaths: string[] = []): 
   }
 
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash-image",
+    model: "gemini-3-pro-image-preview",
     contents: [{ role: "user", parts }],
   });
 
