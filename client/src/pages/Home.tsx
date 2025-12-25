@@ -16,7 +16,6 @@ import {
   Download, 
   Share2, 
   RefreshCw, 
-  Trophy, 
   Sparkles,
   ArrowRight,
   Mail
@@ -368,7 +367,6 @@ export default function Home() {
           className="relative z-10 max-w-4xl mx-auto"
         >
           <div className="inline-flex items-center justify-center p-2 mb-6 rounded-full bg-secondary/10 border border-secondary/20 backdrop-blur-sm">
-            <Trophy className="w-5 h-5 text-secondary mr-2" />
             <span className="text-secondary font-bold tracking-wider text-sm uppercase">Official Transfer Portal Generator</span>
           </div>
           
