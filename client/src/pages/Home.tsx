@@ -4,6 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { motion, AnimatePresence } from "framer-motion";
 import Typewriter from "typewriter-effect";
 import { 
@@ -12,8 +18,10 @@ import {
   RefreshCw, 
   Trophy, 
   Sparkles,
-  ArrowRight
+  ArrowRight,
+  Mail
 } from "lucide-react";
+import { SiX, SiFacebook, SiInstagram } from "react-icons/si";
 import { type AnnouncementResponse } from "@shared/schema";
 import { type AnnouncementMode } from "@shared/routes";
 import { useToast } from "@/hooks/use-toast";
@@ -231,24 +239,122 @@ export default function Home() {
     }
   };
 
-  const handleShare = async () => {
-    if (navigator.share && generatedResult?.imageUrl) {
-      try {
-        await navigator.share({
-          title: 'My Transfer Announcement',
-          text: 'Respect my decision. #Cyclones',
-          url: window.location.href,
-        });
-      } catch (err) {
-        console.error('Share failed:', err);
-      }
-    } else {
-      toast({
-        title: "Link Copied",
-        description: "Page URL copied to clipboard",
+  const shareText = "Forever a Cyclone ❤️💛🌪️";
+  const pageUrl = window.location.href;
+
+  // Helper to get watermarked image blob
+  const getWatermarkedImageBlob = async (): Promise<Blob | null> => {
+    if (!generatedResult?.imageUrl) return null;
+    try {
+      const response = await fetch(generatedResult.imageUrl);
+      const blob = await response.blob();
+      
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = reject;
+        img.src = URL.createObjectURL(blob);
       });
-      navigator.clipboard.writeText(window.location.href);
+      
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      
+      if (!ctx) return null;
+      
+      ctx.drawImage(img, 0, 0);
+      
+      const fontSize = Math.max(14, Math.floor(canvas.width / 50));
+      ctx.font = `500 ${fontSize}px sans-serif`;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('transferportal.wtf', canvas.width - 12, canvas.height - 8);
+      
+      URL.revokeObjectURL(img.src);
+      
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), 'image/png');
+      });
+    } catch {
+      return null;
     }
+  };
+
+  const handleShareX = async () => {
+    // Try Web Share API first (works on mobile with image)
+    if (navigator.share && navigator.canShare) {
+      const imageBlob = await getWatermarkedImageBlob();
+      if (imageBlob) {
+        const file = new File([imageBlob], 'announcement.png', { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              text: shareText,
+              files: [file],
+            });
+            return;
+          } catch { /* User cancelled or error */ }
+        }
+      }
+    }
+    // Fallback to X intent URL
+    toast({
+      title: "Share on X",
+      description: "Download the image and attach it to your post!",
+    });
+    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+    handleDownload();
+  };
+
+  const handleShareFacebook = async () => {
+    // Try Web Share API first
+    if (navigator.share && navigator.canShare) {
+      const imageBlob = await getWatermarkedImageBlob();
+      if (imageBlob) {
+        const file = new File([imageBlob], 'announcement.png', { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              text: shareText,
+              files: [file],
+            });
+            return;
+          } catch { /* User cancelled or error */ }
+        }
+      }
+    }
+    // Fallback
+    toast({
+      title: "Share on Facebook",
+      description: "Download the image and upload it to your post!",
+    });
+    const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}&quote=${encodeURIComponent(shareText)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+    handleDownload();
+  };
+
+  const handleShareInstagram = () => {
+    toast({
+      title: "Share on Instagram",
+      description: "Image downloaded! Open Instagram and create a new post with this image.",
+    });
+    handleDownload();
+  };
+
+  const handleShareEmail = () => {
+    toast({
+      title: "Share via Email",
+      description: "Image downloaded! Attach it to your email.",
+    });
+    const subject = encodeURIComponent("Check out my Iowa State announcement!");
+    const body = encodeURIComponent(`${shareText}\n\n(Image attached)`);
+    window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    handleDownload();
   };
 
   return (
@@ -610,14 +716,36 @@ export default function Home() {
                       <Download className="w-4 h-4 mr-2" />
                       Download
                     </Button>
-                    <Button 
-                      variant="outline" 
-                      className="w-full border-white/10 hover:bg-white/5 hover:text-white"
-                      onClick={handleShare}
-                    >
-                      <Share2 className="w-4 h-4 mr-2" />
-                      Share
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button 
+                          variant="outline" 
+                          className="w-full border-white/10"
+                          data-testid="button-share"
+                        >
+                          <Share2 className="w-4 h-4 mr-2" />
+                          Share
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-48">
+                        <DropdownMenuItem onClick={handleShareX} data-testid="share-x">
+                          <SiX className="w-4 h-4 mr-2" />
+                          Share on X
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={handleShareFacebook} data-testid="share-facebook">
+                          <SiFacebook className="w-4 h-4 mr-2" />
+                          Share on Facebook
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={handleShareInstagram} data-testid="share-instagram">
+                          <SiInstagram className="w-4 h-4 mr-2" />
+                          Share on Instagram
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={handleShareEmail} data-testid="share-email">
+                          <Mail className="w-4 h-4 mr-2" />
+                          Share via Email
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                   
                   <Button 
