@@ -480,7 +480,7 @@ export default function Home() {
               250/250 announcements generated for December 25. Want to be first to know when limits reset on December 26? Enter your email.
             </p>
             {subscribeSuccess ? (
-              <p className="text-secondary">I will <span className="font-bold">notify you.</span></p>
+              <p className="text-secondary"><span className="font-bold">We Will</span> notify you.</p>
             ) : (
               <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 justify-center items-center max-w-md mx-auto">
                 <Input
