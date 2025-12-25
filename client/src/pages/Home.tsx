@@ -355,7 +355,15 @@ export default function Home() {
     <div className="min-h-screen w-full overflow-x-hidden">
       {/* Service Status Banner */}
       <div className="w-full bg-amber-500 text-black py-2 px-4 text-center text-sm">
-        Due to high requests, service is currently unstable. We're working on getting more image gen requests. AHF.
+        Due to high requests, service is currently unstable. We're working on resolving. Click{" "}
+        <a 
+          href="https://buymeacoffee.com/josephofiowa" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="underline font-semibold"
+          data-testid="link-buy-compute"
+        >here</a>{" "}
+        to buy compute. AHF.
       </div>
       {/* Hero Section */}
       <section className="relative w-full pt-16 pb-8 px-4 flex flex-col items-center justify-center text-center space-y-6">
