@@ -11,8 +11,9 @@ export function registerImageRoutes(app: Express): void {
         return res.status(400).json({ error: "Prompt is required" });
       }
 
+      // Using Gemini 2.5 Flash - to rollback to gemini-3-pro-image-preview, change model below
       const response = await ai.models.generateContent({
-        model: "gemini-3-pro-image-preview",
+        model: "gemini-2.5-flash-preview-05-20",
         contents: [{ role: "user", parts: [{ text: prompt }] }],
       });
 

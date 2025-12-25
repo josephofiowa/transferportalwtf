@@ -1,14 +1,19 @@
 import { GoogleGenAI, Modality } from "@google/genai";
 import fs from "node:fs";
 
-// Using direct Gemini API with user's own API key for Nano Banana Pro access
+// Using direct Gemini API with user's own API key
 export const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
 
+// Model configuration - swap between these as needed:
+// const IMAGE_MODEL = "gemini-3-pro-image-preview";  // Nano Banana Pro - PRESERVED FOR ROLLBACK
+const IMAGE_MODEL = "gemini-2.5-flash-preview-05-20";  // Gemini 2.5 Flash with image generation
+
 /**
  * Generate an image and return as base64 data URL.
- * Uses gemini-3-pro-image-preview (Nano Banana Pro) model via direct Google Gemini API.
+ * Currently using Gemini 2.5 Flash (gemini-2.5-flash-preview-05-20).
+ * To switch back to gemini-3-pro-image-preview, swap the IMAGE_MODEL constant above.
  * Includes support for multimodal inputs (example images).
  * @param prompt - The text prompt for image generation
  * @param imagePaths - Array of file paths to include as reference images
@@ -44,7 +49,7 @@ export async function generateImage(prompt: string, imagePaths: string[] = [], b
   }
 
   const response = await ai.models.generateContent({
-    model: "gemini-3-pro-image-preview",
+    model: IMAGE_MODEL,
     contents: [{ role: "user", parts }],
     config: {
       responseModalities: [Modality.TEXT, Modality.IMAGE],
