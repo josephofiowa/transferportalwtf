@@ -4,8 +4,136 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import OpenAI from "openai";
+import fs from "fs";
+import path from "path";
 
 import { generateImage } from "./replit_integrations/image/client";
+
+// Player headshot matching for LEAVING mode
+const HEADSHOTS_DIR = "attached_assets/headshots";
+
+interface PlayerMatch {
+  filename: string;
+  fullPath: string;
+  firstName: string;
+  lastName: string;
+}
+
+// Cache the headshots list to avoid re-reading directory on every request
+let cachedHeadshots: PlayerMatch[] | null = null;
+
+function getHeadshotsList(): PlayerMatch[] {
+  if (cachedHeadshots) return cachedHeadshots;
+  
+  try {
+    const files = fs.readdirSync(HEADSHOTS_DIR);
+    cachedHeadshots = files
+      .filter(f => f.endsWith('.jpg') || f.endsWith('.png'))
+      .map(filename => {
+        let firstName = "";
+        let lastName = "";
+        
+        // Remove extension and trailing numbers for parsing
+        const baseName = filename.replace(/\d+F?\.(?:jpg|png)$/i, "");
+        
+        if (baseName.includes("__")) {
+          const parts = baseName.split("__");
+          
+          // Pattern 1: Iowa_State_University_Athletics__LASTNAME__FIRSTNAME (3+ parts)
+          if (parts.length >= 3) {
+            lastName = parts[1].replace(/_/g, " ").trim();
+            firstName = parts[2].replace(/_/g, " ").trim();
+          } 
+          // Pattern 2: Iowa_State_University_Athletics__LASTNAME_FIRSTNAME (2 parts, underscore between names)
+          else if (parts.length === 2) {
+            const namePart = parts[1];
+            
+            // Handle V2__0000_LASTNAME_-FIRSTNAME pattern
+            const v2Match = namePart.match(/\d+_(\w+)_-(\w+)/);
+            if (v2Match) {
+              lastName = v2Match[1];
+              firstName = v2Match[2];
+            }
+            // Handle LASTNAME_FIRSTNAME pattern (single underscore between names)
+            else if (namePart.includes("_")) {
+              const nameParts = namePart.split("_");
+              if (nameParts.length >= 2) {
+                lastName = nameParts[0];
+                firstName = nameParts.slice(1).join(" ").trim();
+              }
+            }
+          }
+        }
+        
+        return {
+          filename,
+          fullPath: path.join(HEADSHOTS_DIR, filename),
+          firstName: firstName.toLowerCase(),
+          lastName: lastName.toLowerCase()
+        };
+      })
+      .filter(p => p.firstName && p.lastName);
+    
+    console.log(`Loaded ${cachedHeadshots.length} player headshots`);
+    return cachedHeadshots;
+  } catch (error) {
+    console.error("Error reading headshots directory:", error);
+    return [];
+  }
+}
+
+function findPlayerHeadshot(playerName: string | undefined): PlayerMatch | null {
+  if (!playerName) return null;
+  
+  const players = getHeadshotsList();
+  const searchName = playerName.toLowerCase().trim();
+  const searchParts = searchName.split(/\s+/);
+  
+  // Try exact full name match first
+  for (const player of players) {
+    const fullName = `${player.firstName} ${player.lastName}`;
+    if (fullName === searchName || `${player.lastName} ${player.firstName}` === searchName) {
+      return player;
+    }
+  }
+  
+  // Try partial matches (first name or last name)
+  for (const player of players) {
+    for (const part of searchParts) {
+      if (part.length >= 3) { // Only match if search part is at least 3 chars
+        // Check if search part matches first or last name (with fuzzy tolerance)
+        if (player.firstName.includes(part) || part.includes(player.firstName) ||
+            player.lastName.includes(part) || part.includes(player.lastName)) {
+          return player;
+        }
+        // Simple Levenshtein-like check for typos (allow 1-2 char difference)
+        if (isCloseMatch(player.firstName, part, 2) || isCloseMatch(player.lastName, part, 2)) {
+          return player;
+        }
+      }
+    }
+  }
+  
+  return null;
+}
+
+function isCloseMatch(str1: string, str2: string, maxDistance: number): boolean {
+  if (Math.abs(str1.length - str2.length) > maxDistance) return false;
+  if (str1 === str2) return true;
+  
+  // Simple character difference count
+  let differences = 0;
+  const longer = str1.length >= str2.length ? str1 : str2;
+  const shorter = str1.length >= str2.length ? str2 : str1;
+  
+  for (let i = 0; i < longer.length; i++) {
+    if (shorter[i] !== longer[i]) {
+      differences++;
+      if (differences > maxDistance) return false;
+    }
+  }
+  return true;
+}
 
 // Full example letters from actual Iowa State players
 const EXAMPLES_CONTEXT = `
@@ -181,17 +309,35 @@ Here's the text to use on the announcement poster. Use this exact text to place 
 
 "${generatedText}"`;
       } else {
+        // Check if player name matches a headshot
+        const matchedPlayer = findPlayerHeadshot(input.playerName ?? undefined);
+        
         exampleImages = [
           "attached_assets/bacon_transfer_1766618940943.jpeg",
           "attached_assets/rocco_transfer_1766618940944.jpeg",
           "attached_assets/bahmher_transfeer_1766618940944.jpeg",
           "attached_assets/burkle_transfer_1766618940944.jpeg"
         ];
-        imagePrompt = `Make a transfer portal style announcement for a hypothetical Iowa State player. Here's a couple example style announcements. Make the style look like an exciting sports highlight graphic, like the bahmher_transfeer_1766618940944.jpeg example.
+        
+        // If we found a matching player, add their headshot to the images
+        if (matchedPlayer) {
+          console.log(`Found matching player headshot: ${matchedPlayer.filename} for "${input.playerName}"`);
+          exampleImages.unshift(matchedPlayer.fullPath); // Add headshot first so it's prominent
+          
+          imagePrompt = `Make a transfer portal style announcement for Iowa State player ${input.playerName}. IMPORTANT: You MUST include the player's actual photo (the first image provided - ${matchedPlayer.filename}) prominently in the graphic. Use the other images as style examples for the announcement layout.
+
+Make the style look like an exciting sports highlight graphic, like the bahmher_transfeer_1766618940944.jpeg example. The player's headshot should be the central focus of the graphic.
 
 Here's the text to use on the announcement poster. Use this exact text to place on the image. Do not generate new text in the letter. You can create stylized graphics like Cyclone Nation:
 
 "${generatedText}"`;
+        } else {
+          imagePrompt = `Make a transfer portal style announcement for a hypothetical Iowa State player. Here's a couple example style announcements. Make the style look like an exciting sports highlight graphic, like the bahmher_transfeer_1766618940944.jpeg example.
+
+Here's the text to use on the announcement poster. Use this exact text to place on the image. Do not generate new text in the letter. You can create stylized graphics like Cyclone Nation:
+
+"${generatedText}"`;
+        }
       }
 
       console.log("Image Prompt:", imagePrompt);
