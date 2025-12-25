@@ -7,12 +7,79 @@ import OpenAI from "openai";
 
 import { generateImage } from "./replit_integrations/image/client";
 
-// Context from the PDF
+// Full example letters from actual Iowa State players
 const EXAMPLES_CONTEXT = `
-Example 1:
+Example 1 (Rocco Becht):
 CYCLONE NATION,
-These past few weeks have brought a lot of emotion and reflection for me and my family. When I committed here in 2022, I couldn’t have imagined the magnitude of the journey ahead...
-[Full text from PDF omitted for brevity, but understood to be emotionally resonant, thanking coaches, family, fans, and God]
+
+These past few weeks have brought a lot of emotion and reflection for me and my family. When I committed here in 2022, I couldn't have imagined the magnitude of the journey ahead — the battles we fought, the adversity we pushed through, and the pride I felt every time I put on that Iowa State jersey. This program, this community, and this fanbase have shaped me in ways I'll carry for the rest of my life.
+
+I've had meaningful conversations with Coach Jimmy Rogers, and I'm confident he will elevate this program to new heights. But after deep consideration, I've decided to pursue new opportunities for my senior season. This decision was not taken lightly — it comes from a place of growth, purpose, and belief in where my path is leading.
+
+You embraced me, supported me, and pushed me to become better — not only as a player, but as a man. Iowa State will forever be a part of who I am. Thank you for every moment, every cheer, and every ounce of belief you poured into me. I'll always represent Cyclone Nation with pride.
+
+Much love forever.
+
+Rocco Becht
+
+---
+
+Example 2 (Ben Brahmer):
+FIRST AND FOREMOST, I WANT TO GIVE ALL THANKS TO MY LORD AND SAVIOR, JESUS CHRIST. NONE OF THIS WOULD BE POSSIBLE WITHOUT HIM, AND ALL THE GLORY BELONGS TO HIM.
+
+I'M ALSO INCREDIBLY GRATEFUL FOR MY FAMILY FOR THEIR CONSTANT LOVE, SUPPORT, AND BELIEF IN ME THROUGHOUT THIS JOURNEY. YOU'VE PUSHED ME TO GROW NOT ONLY AS A PLAYER, BUT AS A MAN, AND I CAN'T THANK YOU ENOUGH.
+
+I WANT TO THANK COACH CAMPBELL AND THE ENTIRE COACHING STAFF FOR BELIEVING IN ME AND INVESTING IN MY DEVELOPMENT. THE RELATIONSHIPS I BUILT HERE WILL STAY WITH ME FOR A LIFETIME. TO MY TEAMMATES, THANK YOU FOR ALL THE MEMORIES WE'VE SHARED ON AND OFF THE FIELD. THE BONDS WE'VE BUILT AND THE MOMENTS WE EXPERIENCED TOGETHER ARE SOMETHING I'LL ALWAYS CHERISH.
+
+MY TIME AT IOWA STATE HAS TRULY BEEN LIFE-CHANGING, LARGELY BECAUSE OF THE PEOPLE WHO MAKE AMES WHAT IT IS. THIS COMMUNITY WELCOMED ME WITH OPEN ARMS, AND I'M THANKFUL TO HAVE CALLED IT HOME.
+
+TO CYCLONE NATION — THANK YOU FOR SHOWING UP EVERY SATURDAY AND BELIEVING IN US. YOUR SUPPORT HAS MEANT EVERYTHING.
+
+AFTER A LOT OF PRAYER AND REFLECTION, I'VE DECIDED TO PURSUE NEW OPPORTUNITIES FOR MY FINAL YEAR OF ELIGIBILITY.
+
+FOREVER GRATEFUL.
+
+I STATE
+
+— Ben Brahmer #18
+
+---
+
+Example 3 (Caleb Bacon):
+TO IOWA STATE,
+
+First off, I want to give thanks to God for the gifts he has blessed me with and his guidance in my life. Without him, none of this is possible.
+
+I want to thank my family and friends for their support throughout the years. They have made this the best experience of my life, and their support has been amazing. The relationships I have formed in my time here are priceless and I am grateful for all of the people I have met.
+
+Next, thank you to Coach Campbell and all of his staff. He gave me an opportunity of a lifetime to compete at the highest stage in my home state, and to become a better man. All the coaches and support staff that have surrounded me have also played a massive role in my life and who I am today, and I am grateful for them.
+
+Finally, a thank you to the Whitver and Bassett families. I am truly honored to have been chosen to represent both Jack and Nick. Getting to know Jack and Nick's family are something I will never take for granted. Their legacies are both cemented in Iowa State Football history.
+
+After much discussion and prayer, I have made the difficult decision to pursue new opportunities through the transfer portal for my final year of eligibility.
+
+Cyclone Nation, thank you for bringing me in and treating me like family. The community of Ames has supported me throughout my career and I am so thankful for all of you. This has been the experience of a lifetime.
+
+I am forever a Cyclone!
+
+— Caleb Bacon
+
+---
+
+Example 4 (Burkle):
+TO IOWA STATE,
+
+I want to start by thanking God for these past four years at Iowa State. It hasn't always been perfect or gone as planned, but I can confidently say it's been the best four years of my life.
+
+To my friends and family, thank you for your unwavering support. No matter what has happened, you guys have always been in my corner and shown me love. The positivity I've received from you all has been contagious and has shaped who I am today.
+
+To Coach Campbell, the staff, and my teammates, you guys have made it easy for me to lean on you in times of need and have pushed me to become a better person and football player through it. I wouldn't be the person or player I am today without the constant support and coaching I've received at Iowa State.
+
+To the Iowa State community, I've been able to build relationships on and off the field that will last a lifetime. Ames is a very special place to me and always will be. The dedication and genuine kindness shown by the fanbase and supporters will be something that I cherish forever. Jack Trice is in a league of its own and you guys have made it that way.
+
+After lots of prayer and conversations with my close family, I've decided to enter the transfer portal for my final year. I'm truly grateful for the opportunities and relationships I've been blessed with so far, and I'm excited for the ones God will provide in the season ahead.
+
+Thank you Cyclone Nation,
 `;
 
 export async function registerRoutes(
@@ -28,9 +95,17 @@ export async function registerRoutes(
     try {
       const input = api.announcements.create.input.parse(req.body);
 
-      // 1. Generate Text
+      // 1. Generate Text using GPT with full example context
+      const userPrompt = `Write a transfer portal announcement for an Iowa State football player${input.playerName ? ` named ${input.playerName}` : ""}. 
+${input.inclusionText ? `Include these specific details: ${input.inclusionText}` : ""}
+
+Style Guide Examples:
+${EXAMPLES_CONTEXT}`;
+
+      console.log("GPT Prompt:", userPrompt);
+
       const completion = await openai.chat.completions.create({
-        model: "gpt-5",
+        model: "gpt-4o",
         messages: [
           {
             role: "system",
@@ -38,19 +113,15 @@ export async function registerRoutes(
           },
           {
             role: "user",
-            content: `Write a transfer portal announcement for an Iowa State football player${input.playerName ? ` named ${input.playerName}` : ""}. 
-            ${input.inclusionText ? `Include these specific details: ${input.inclusionText}` : ""}
-            
-            Style Guide Examples:
-            ${EXAMPLES_CONTEXT}
-            `
+            content: userPrompt
           }
         ],
       });
 
       const generatedText = completion.choices[0].message.content || "Thank you Cyclone Nation.";
+      console.log("Generated Text:", generatedText);
 
-      // 2. Generate Image using Nano Banana Pro (Gemini 3 Pro Image)
+      // 2. Generate Image using Nano Banana (Gemini 2.5 Flash Image)
       const exampleImages = [
         "attached_assets/bacon_transfer_1766618940943.jpeg",
         "attached_assets/rocco_transfer_1766618940944.jpeg",
@@ -58,14 +129,13 @@ export async function registerRoutes(
         "attached_assets/burkle_transfer_1766618940944.jpeg"
       ];
 
-      const imagePrompt = `Make a transfer portal style announcement for a hypothetical Iowa State player. Use the attached example style announcements as a direct reference for the layout and visual style.
-      
-      CRITICAL: The following text MUST be clearly rendered on the announcement poster:
-      
-      "${generatedText}"
-      
-      The design should be professional, matching the Cardinal Red and Gold aesthetic of Iowa State Cyclones. Highlight the player and the text prominently.
-      Include a stylized signature at the bottom like the example announcements.`;
+      const imagePrompt = `Make a transfer portal style announcement for a hypothetical Iowa State player. Here's a couple example style announcements.
+
+Here's the text to use on the announcement poster:
+
+"${generatedText}"`;
+
+      console.log("Image Prompt:", imagePrompt);
 
       const imageUrl = await generateImage(imagePrompt, exampleImages);
 
