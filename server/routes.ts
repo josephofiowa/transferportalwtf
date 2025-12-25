@@ -160,9 +160,15 @@ ${EXAMPLES_CONTEXT}`;
           "attached_assets/staying_cyclones3_1766634151518.jpg",
           "attached_assets/staying_cyclones4_1766634151518.jpeg",
           "attached_assets/staying_cyclones4_1766634151518.jpg",
-          "attached_assets/staying_cyclones6_1766634151518.jpeg"
+          "attached_assets/staying_cyclones6_1766634151518.jpeg",
+          "attached_assets/bacon_transfer_1766618940943.jpeg",
+          "attached_assets/rocco_transfer_1766618940944.jpeg",
+          "attached_assets/bahmher_transfeer_1766618940944.jpeg",
+          "attached_assets/burkle_transfer_1766618940944.jpeg"
         ];
-        imagePrompt = `Make a "staying" announcement poster for an Iowa State person. Use images of fans and community (not players) like the attached examples showing Cyclone Nation fans, the ISU flag, Cy the mascot, and crowd scenes.
+        imagePrompt = `Make a HYPE GRAPHIC "staying" announcement poster for an Iowa State person. This should look like an exciting sports hype graphic with cool football player imagery. Include dynamic poses of football players, action shots, and make it feel celebratory and energetic. Use the attached player announcement examples for style reference along with the fan/community images.
+
+Make the graphic look like a professional sports hype poster - bold, exciting, with strong visual impact. Include cool football player images and make it feel like a celebration of staying with the team.
 
 Here's the text to use on the announcement poster. Use this exact text to place on the image. Do not generate new text in the letter. You can create stylized graphics like "Cyclone Nation" or "I'm Staying":
 
