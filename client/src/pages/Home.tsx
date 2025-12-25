@@ -215,7 +215,9 @@ export default function Home() {
         const url = window.URL.createObjectURL(watermarkedBlob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `transfer-portal-${generatedResult.playerName || 'announcement'}.png`;
+        link.download = generatedResult.playerName 
+          ? `transfer-portal-${generatedResult.playerName.replace(/\s+/g, '-').toLowerCase()}.png`
+          : 'transfer-portal.png';
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
