@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { type AnnouncementResponse } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
+import jackTriceStadium from "@assets/jack_trice_1766633247272.jpeg";
 
 export default function Home() {
   const [playerName, setPlayerName] = useState("");
@@ -289,8 +290,8 @@ export default function Home() {
                   exit={{ opacity: 0 }}
                   className="h-full min-h-[500px] glass-panel rounded-3xl flex flex-col items-center justify-center p-12 text-center relative overflow-hidden"
                 >
-                  <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1628891890467-b79f2c8ba9dc?w=800&auto=format&fit=crop&q=60')] bg-cover bg-center opacity-10" />
-                  {/* Descriptive comment: Abstract digital network background for loading state */}
+                  <div className="absolute inset-0 bg-cover bg-center opacity-20" style={{ backgroundImage: `url(${jackTriceStadium})` }} />
+                  {/* Jack Trice Stadium background for loading state */}
                   
                   <div className="relative z-10 w-full max-w-md">
                     <div className="mb-8 font-mono text-secondary text-lg">
