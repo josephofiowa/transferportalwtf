@@ -11,6 +11,7 @@ export const api = {
       path: '/api/announcements',
       input: insertAnnouncementSchema.extend({
         mode: modeSchema.default('leaving'),
+        userPhotoBase64: z.string().optional(),
       }),
       responses: {
         201: z.custom<typeof announcements.$inferSelect>(),

@@ -285,6 +285,9 @@ ${EXAMPLES_CONTEXT}`;
       let exampleImages: string[];
       let imagePrompt: string;
 
+      // Track user photos for base64 handling
+      let userPhotos: string[] = [];
+      
       if (isStaying) {
         exampleImages = [
           "attached_assets/staying_cyclones1_1766634151517.jpg",
@@ -301,13 +304,30 @@ ${EXAMPLES_CONTEXT}`;
           "attached_assets/bahmher_transfeer_1766618940944.jpeg",
           "attached_assets/burkle_transfer_1766618940944.jpeg"
         ];
-        imagePrompt = `Make a HYPE GRAPHIC "staying" announcement poster for an Iowa State person. This should look like an exciting sports hype graphic with cool football player imagery. Include dynamic poses of football players, action shots, and make it feel celebratory and energetic. Use the attached player announcement examples for style reference along with the fan/community images.
+        
+        // Check if user uploaded a photo for STAYING mode
+        if (input.userPhotoBase64) {
+          console.log("User uploaded photo for STAYING mode announcement");
+          userPhotos.push(input.userPhotoBase64);
+          
+          imagePrompt = `Make a HYPE GRAPHIC "staying" announcement poster for an Iowa State person. IMPORTANT: You MUST include images of this person (the first image provided is their photo) on the generated announcement. You can still include other players, fans, and make the overall graphic still look like a hype sports graphic.
+
+This should look like an exciting sports hype graphic with cool football player imagery. Include dynamic poses of football players, action shots, and make it feel celebratory and energetic. Use the attached player announcement examples for style reference along with the fan/community images.
+
+Make the graphic look like a professional sports hype poster - bold, exciting, with strong visual impact. Feature the person's photo prominently while including cool football player images and making it feel like a celebration of staying with the team.
+
+Here's the text to use on the announcement poster. Use this exact text to place on the image. Do not generate new text in the letter. You can create stylized graphics like "Cyclone Nation" or "I'm Staying":
+
+"${generatedText}"`;
+        } else {
+          imagePrompt = `Make a HYPE GRAPHIC "staying" announcement poster for an Iowa State person. This should look like an exciting sports hype graphic with cool football player imagery. Include dynamic poses of football players, action shots, and make it feel celebratory and energetic. Use the attached player announcement examples for style reference along with the fan/community images.
 
 Make the graphic look like a professional sports hype poster - bold, exciting, with strong visual impact. Include cool football player images and make it feel like a celebration of staying with the team.
 
 Here's the text to use on the announcement poster. Use this exact text to place on the image. Do not generate new text in the letter. You can create stylized graphics like "Cyclone Nation" or "I'm Staying":
 
 "${generatedText}"`;
+        }
       } else {
         // Check if player name matches a headshot
         const matchedPlayer = findPlayerHeadshot(input.playerName ?? undefined);
@@ -342,11 +362,12 @@ Here's the text to use on the announcement poster. Use this exact text to place 
 
       console.log("Image Prompt:", imagePrompt);
 
-      const imageUrl = await generateImage(imagePrompt, exampleImages);
+      const imageUrl = await generateImage(imagePrompt, exampleImages, userPhotos);
 
-      // 3. Save to DB
+      // 3. Save to DB - only pass fields expected by the schema
       const announcement = await storage.createAnnouncement({
-        ...input,
+        playerName: input.playerName,
+        inclusionText: input.inclusionText,
         generatedText,
         imageUrl,
       });

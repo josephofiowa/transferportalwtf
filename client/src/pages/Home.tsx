@@ -31,6 +31,8 @@ export default function Home() {
   const [includeTailgate, setIncludeTailgate] = useState(true);
   const [includeFiveStarBridge, setIncludeFiveStarBridge] = useState(true);
   const [customInclusion, setCustomInclusion] = useState("");
+  const [userPhoto, setUserPhoto] = useState<File | null>(null);
+  const [userPhotoPreview, setUserPhotoPreview] = useState<string | null>(null);
   const [generatedResult, setGeneratedResult] = useState<AnnouncementResponse | null>(null);
   
   const createMutation = useCreateAnnouncement();
@@ -64,6 +66,7 @@ export default function Home() {
         playerName: playerName || undefined,
         inclusionText,
         mode,
+        userPhotoBase64: userPhotoPreview || undefined,
       });
       setGeneratedResult(result);
     } catch (error) {
@@ -84,6 +87,25 @@ export default function Home() {
     setIncludeTailgate(true);
     setIncludeFiveStarBridge(true);
     setCustomInclusion("");
+    setUserPhoto(null);
+    setUserPhotoPreview(null);
+  };
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setUserPhoto(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setUserPhotoPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removePhoto = () => {
+    setUserPhoto(null);
+    setUserPhotoPreview(null);
   };
 
   const handleDownload = async () => {
@@ -179,7 +201,11 @@ export default function Home() {
                     <div className="inline-flex p-1 rounded-lg bg-gradient-to-r from-[#C8102E] via-[#F1BE48] to-[#C8102E]">
                       <button
                         type="button"
-                        onClick={() => setMode("leaving")}
+                        onClick={() => {
+                          setMode("leaving");
+                          setUserPhoto(null);
+                          setUserPhotoPreview(null);
+                        }}
                         className={`px-6 py-2 rounded-md font-bold text-sm uppercase tracking-wider transition-all ${
                           mode === "leaving"
                             ? "bg-background text-foreground shadow-md"
@@ -324,6 +350,48 @@ export default function Home() {
                       </div>
                     </div>
                   </div>
+
+                  {mode === "staying" && (
+                    <div className="space-y-2">
+                      <label className="text-xl font-bold text-secondary uppercase tracking-wider">Photo (Optional)</label>
+                      <p className="text-white text-sm mb-3">Show yourself on your announcement poster</p>
+                      
+                      {userPhotoPreview ? (
+                        <div className="relative inline-block">
+                          <img 
+                            src={userPhotoPreview} 
+                            alt="Your photo" 
+                            className="w-32 h-32 object-cover rounded-lg border-2 border-secondary"
+                            data-testid="img-user-photo-preview"
+                          />
+                          <button
+                            type="button"
+                            onClick={removePhoto}
+                            className="absolute -top-2 -right-2 w-6 h-6 bg-primary text-white rounded-full flex items-center justify-center text-sm font-bold"
+                            data-testid="button-remove-photo"
+                          >
+                            X
+                          </button>
+                        </div>
+                      ) : (
+                        <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-secondary/50 rounded-lg cursor-pointer hover:border-secondary transition-colors">
+                          <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                            <svg className="w-8 h-8 mb-2 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                            </svg>
+                            <p className="text-sm text-muted-foreground">Click to upload photo</p>
+                          </div>
+                          <input 
+                            type="file" 
+                            className="hidden" 
+                            accept="image/*"
+                            onChange={handlePhotoChange}
+                            data-testid="input-user-photo"
+                          />
+                        </label>
+                      )}
+                    </div>
+                  )}
 
                   <Button 
                     type="submit" 

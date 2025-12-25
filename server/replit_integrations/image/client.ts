@@ -10,11 +10,29 @@ export const ai = new GoogleGenAI({
  * Generate an image and return as base64 data URL.
  * Uses gemini-3-pro-image-preview (Nano Banana Pro) model via direct Google Gemini API.
  * Includes support for multimodal inputs (example images).
+ * @param prompt - The text prompt for image generation
+ * @param imagePaths - Array of file paths to include as reference images
+ * @param base64Images - Optional array of base64 data URLs to include (e.g., user uploaded photos)
  */
-export async function generateImage(prompt: string, imagePaths: string[] = []): Promise<string> {
+export async function generateImage(prompt: string, imagePaths: string[] = [], base64Images: string[] = []): Promise<string> {
   const parts: any[] = [{ text: prompt }];
   
-  // Add example images as inlineData
+  // Add base64 images first (e.g., user photos that should be featured)
+  for (const base64Url of base64Images) {
+    // Parse data URL: "data:image/jpeg;base64,..." -> extract mimeType and base64 data
+    const match = base64Url.match(/^data:([^;]+);base64,(.+)$/);
+    if (match) {
+      const [, mimeType, data] = match;
+      parts.push({
+        inlineData: {
+          data,
+          mimeType,
+        },
+      });
+    }
+  }
+  
+  // Add example images from file paths
   for (const path of imagePaths) {
     const data = fs.readFileSync(path);
     parts.push({
