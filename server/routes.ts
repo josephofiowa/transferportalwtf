@@ -353,7 +353,7 @@ ${EXAMPLES_CONTEXT}`;
 
 This should look like an exciting sports hype graphic with cool football player imagery. Include dynamic poses of football players, action shots, and make it feel celebratory and energetic. Use the attached player announcement examples for style reference along with the fan/community images.
 
-Make the graphic look like a professional sports hype poster - bold, exciting, with strong visual impact. Feature the person's photo prominently while including cool football player images and making it feel like a celebration of staying with the team.
+Make the graphic look like a professional sports hype poster - bold, exciting, with strong visual impact. Feature the person's photo prominently while including cool football player images and making it feel like a celebration of staying with the team. You can include stylized words like "LOYAL", "STAYING HOME", "FOREVER", "TRUE" on it. Randomly pick one or none of these.
 
 Here's the text to use on the announcement poster. Use this exact text to place on the image. Do not generate new text in the letter. You can create stylized graphics like "Cyclone Nation" or "I'm Staying":
 
@@ -361,7 +361,7 @@ Here's the text to use on the announcement poster. Use this exact text to place 
         } else {
           imagePrompt = `Make a HYPE GRAPHIC "staying" announcement poster for an Iowa State person. This should look like an exciting sports hype graphic with cool football player imagery. Include dynamic poses of football players, action shots, and make it feel celebratory and energetic. Use the attached player announcement examples for style reference along with the fan/community images.
 
-Make the graphic look like a professional sports hype poster - bold, exciting, with strong visual impact. Include cool football player images and make it feel like a celebration of staying with the team.
+Make the graphic look like a professional sports hype poster - bold, exciting, with strong visual impact. Include cool football player images and make it feel like a celebration of staying with the team. You can include stylized words like "LOYAL", "STAYING HOME", "FOREVER", "TRUE" on it. Randomly pick one or none of these.
 
 Here's the text to use on the announcement poster. Use this exact text to place on the image. Do not generate new text in the letter. You can create stylized graphics like "Cyclone Nation" or "I'm Staying":
 
