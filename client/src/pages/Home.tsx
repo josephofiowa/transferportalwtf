@@ -437,7 +437,7 @@ export default function Home() {
   return (
     <div className="min-h-screen w-full overflow-x-hidden">
       {/* Service Status Banner */}
-      <div className="w-full bg-green-500 text-black py-2 px-4 text-center text-sm">
+      <div className="w-full bg-white text-black py-2 px-4 text-center text-sm">
         12-25-2025 6:26 CT Update: We are so back. Service is stable. Tip the creator{" "}
         <a 
           href="https://buymeacoffee.com/josephofiowa" 
