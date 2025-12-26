@@ -808,10 +808,10 @@ export default function Home() {
                       />
                     </div>
                     
-                    {queueAhead > 10 && (
+                    {queueAhead >= 5 && (
                       <div className="mt-8 p-4 bg-amber-500/20 border border-amber-500/30 rounded-lg space-y-4">
                         <p className="text-amber-200 text-sm text-center">
-                          Usage is currently high. You are currently {queueAhead} in the queue.
+                          You are #{queueAhead + 1} in the queue. Please wait while we process requests ahead of you.
                         </p>
                         
                         <div className="flex flex-wrap items-center justify-center gap-3">

@@ -25,9 +25,11 @@ class ImageGenerationQueue {
   private queue: QueuedRequest[] = [];
   private requestTimestamps: number[] = [];
   private processing = false;
-  private readonly MAX_REQUESTS_PER_MINUTE = 10;
+  private readonly MAX_REQUESTS_PER_MINUTE = 5;
   private readonly WINDOW_MS = 60000;
   private readonly MAX_RETRIES = 3;
+  private readonly RETRY_DELAY_MS = 15000; // 15 seconds between retries
+  private readonly REQUEST_SPACING_MS = 3000; // 3 seconds between requests
   private activeRequests: Map<string, QueuedRequest> = new Map();
 
   private cleanOldTimestamps(): void {
@@ -169,6 +171,12 @@ class ImageGenerationQueue {
           requestId: request.id,
         });
         console.log(`[Queue] Request ${request.id} completed successfully`);
+        
+        // Add spacing between requests to avoid bursts
+        if (this.queue.length > 0) {
+          console.log(`[Queue] Spacing: waiting ${this.REQUEST_SPACING_MS / 1000}s before next request...`);
+          await new Promise(r => setTimeout(r, this.REQUEST_SPACING_MS));
+        }
       } catch (error) {
         console.error(`[Queue] Request ${request.id} failed:`, error);
         
@@ -176,9 +184,9 @@ class ImageGenerationQueue {
         
         if (is429 && request.retryCount < this.MAX_RETRIES) {
           request.retryCount++;
-          console.log(`[Queue] 429 rate limit hit, retry ${request.retryCount}/${this.MAX_RETRIES}. Waiting 5 seconds...`);
+          console.log(`[Queue] 429 rate limit hit, retry ${request.retryCount}/${this.MAX_RETRIES}. Waiting ${this.RETRY_DELAY_MS / 1000} seconds...`);
           this.queue.unshift(request);
-          await new Promise(r => setTimeout(r, 5000));
+          await new Promise(r => setTimeout(r, this.RETRY_DELAY_MS));
         } else if (is429) {
           console.log(`[Queue] Request ${request.id} failed after ${this.MAX_RETRIES} retries due to rate limiting`);
           this.activeRequests.delete(request.id);
