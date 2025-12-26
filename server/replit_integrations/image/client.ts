@@ -1,10 +1,17 @@
 import { GoogleGenAI, Modality } from "@google/genai";
 import fs from "node:fs";
 
-// Using direct Gemini API with user's own API key
+// API Key Configuration - swap between these as needed:
+// GEMINI_API_KEY = Joseph_personal_account (original key)
+// GEMINI_API_KEY_ROBOFLOW = Joseph_personal_account_roboflow (new key)
+
+// Using direct Gemini API with Roboflow account key
 export const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
+  apiKey: process.env.GEMINI_API_KEY_ROBOFLOW,
 });
+
+// To switch back to original personal account, use:
+// apiKey: process.env.GEMINI_API_KEY,
 
 // Model configuration - swap between these as needed:
 const IMAGE_MODEL = "gemini-3-pro-image-preview";  // Nano Banana Pro
