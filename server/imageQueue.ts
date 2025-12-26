@@ -9,6 +9,7 @@ interface QueueResult {
 
 interface QueuedRequest {
   id: string;
+  userId: string | null; // Session ID for per-user request replacement
   prompt: string;
   imagePaths: string[];
   base64Images: string[];
@@ -59,9 +60,15 @@ class ImageGenerationQueue {
     prompt: string,
     imagePaths: string[] = [],
     base64Images: string[] = [],
-    onEnqueued?: (requestId: string) => void
+    onEnqueued?: (requestId: string) => void,
+    userId?: string | null
   ): Promise<QueueResult> {
     const requestId = `req_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    
+    // Cancel any previous pending request from this user
+    if (userId) {
+      this.cancelByUser(userId);
+    }
     
     const willNeedToWait = this.queue.length > 0 || !this.canProcessNow();
     const positionInQueue = this.queue.length + 1;
@@ -69,6 +76,7 @@ class ImageGenerationQueue {
     return new Promise((resolve, reject) => {
       const request: QueuedRequest = {
         id: requestId,
+        userId: userId || null,
         prompt,
         imagePaths,
         base64Images,
@@ -114,6 +122,33 @@ class ImageGenerationQueue {
     
     request.reject(new Error("Request cancelled by user"));
     return true;
+  }
+
+  cancelByUser(userId: string): number {
+    let cancelledCount = 0;
+    
+    // Find all requests from this user
+    const userRequests = this.queue.filter(r => r.userId === userId);
+    
+    for (const request of userRequests) {
+      request.cancelled = true;
+      this.activeRequests.delete(request.id);
+      
+      const index = this.queue.findIndex(r => r.id === request.id);
+      if (index !== -1) {
+        this.queue.splice(index, 1);
+      }
+      
+      request.reject(new Error("Request replaced by new submission"));
+      cancelledCount++;
+      console.log(`[Queue] Request ${request.id} from user ${userId} replaced by new submission`);
+    }
+    
+    if (cancelledCount > 0) {
+      console.log(`[Queue] Cancelled ${cancelledCount} previous request(s) from user ${userId}`);
+    }
+    
+    return cancelledCount;
   }
 
   getQueueStatus(requestId: string): { position: number; total: number } | null {

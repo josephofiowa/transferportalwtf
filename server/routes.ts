@@ -417,11 +417,15 @@ Here's the text to use on the announcement poster. Use this exact text to place 
         }
       });
 
+      // Use IP address as user identifier for per-user request replacement
+      const userIp = req.ip || req.socket.remoteAddress || 'unknown';
+      
       const { imageUrl, wasQueued, queuePosition, requestId } = await imageQueue.enqueue(
         imagePrompt, 
         exampleImages, 
         userPhotos,
-        (id) => { currentRequestId = id; }
+        (id) => { currentRequestId = id; },
+        userIp
       );
       
       if (aborted) {
@@ -457,6 +461,15 @@ Here's the text to use on the announcement poster. Use this exact text to place 
         console.log("[Route] Request was cancelled by user");
         if (!res.writableEnded) {
           return res.status(499).json({ message: "Request cancelled" });
+        }
+        return;
+      }
+      
+      // Check if request was replaced by a new submission from same user
+      if (err instanceof Error && err.message === "Request replaced by new submission") {
+        console.log("[Route] Request was replaced by new submission");
+        if (!res.writableEnded) {
+          return res.status(409).json({ message: "Request replaced by new submission" });
         }
         return;
       }
