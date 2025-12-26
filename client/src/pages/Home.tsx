@@ -437,8 +437,8 @@ export default function Home() {
   return (
     <div className="min-h-screen w-full overflow-x-hidden">
       {/* Service Status Banner */}
-      <div className="w-full bg-amber-500 text-black py-2 px-4 text-center text-sm">
-        Due to high requests, service is currently unstable. Usage will be more stable 12-26-2025. Tip the creator{" "}
+      <div className="w-full bg-green-500 text-black py-2 px-4 text-center text-sm">
+        12-25-2025 6:26 CT Update: We are so back. Service is stable. Tip the creator{" "}
         <a 
           href="https://buymeacoffee.com/josephofiowa" 
           target="_blank" 
@@ -470,7 +470,7 @@ export default function Home() {
         </motion.div>
       </section>
 
-      {/* Quota Exhausted Notice */}
+      {/* Quota Exhausted Notice - COMMENTED OUT
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
         <Card className="glass-panel overflow-hidden relative border-primary/30">
           <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-secondary to-primary" />
@@ -504,6 +504,7 @@ export default function Home() {
           </CardContent>
         </Card>
       </div>
+      */}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
